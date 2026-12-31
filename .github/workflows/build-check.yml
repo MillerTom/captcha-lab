@@ -43,6 +43,17 @@ jobs:
         run: |
           curl -sSLo "$RUNNER_TEMP/cft.zip" https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chrome-linux64.zip
           unzip -q "$RUNNER_TEMP/cft.zip" -d "$RUNNER_TEMP"
+      # Does the local solver actually solve its sample images? Run before the option test changes settings.
+      - if: matrix.id == 'local-captcha-solver'
+        run: |
+          node src/smoke.ts --browser="$BROWSER" "$ENTRY"
+          node src/solve-check.ts --browser="$BROWSER" ~/.captcha-lab/extensions/"$ENTRY"/"$BROWSER" ~/.captcha-lab/sources/"$ENTRY"/*
+        env:
+          ENTRY: ${{ matrix.id }}
+          BROWSER: ${{ matrix.browser }}
+          CAPTCHA_LAB_CHROME: /usr/bin/google-chrome
+          CAPTCHA_LAB_CHROMIUM: ${{ runner.temp }}/chrome-linux64/chrome
+          CAPTCHA_LAB_FIREFOX: ${{ runner.temp }}/firefox/firefox
       - run: |
           status=0
           node src/smoke.ts --browser="$BROWSER" "$ENTRY" || status=1
