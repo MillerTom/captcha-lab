@@ -47,3 +47,5 @@ Add it to `catalog.json` with a full commit SHA, then run `npm test`. A target's
 Safari: `install --run` uses `scripts/safari-allow-unsigned.applescript` to allow unsigned extensions and tick the new one. It needs Accessibility access and an English Safari. Safari may ask for your password; the script never reads it. The setting resets when Safari quits.
 
 Chrome: `src/chrome-pipe.ts` loads the extension into regular Google Chrome over its debugging pipe, in a dedicated profile. The command stays in the foreground until you quit that Chrome, and the extension is loaded again on each launch.
+
+Smoke test (no-build Chrome targets, headless, throwaway profiles): `node src/smoke.ts`. Last results: docs/smoke-chrome.md.

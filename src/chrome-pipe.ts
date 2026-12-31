@@ -19,6 +19,10 @@ function fail(message: string): void {
   chrome.kill();
 }
 
+const send = (id: number, method: string, params: object) =>
+  (chrome.stdio[3] as NodeJS.WritableStream).write(`${JSON.stringify({ id, method, params })}\0`);
+let extensionId = '';
+
 const timer = setTimeout(() => fail('Chrome did not answer. Is this profile already open?'), 30_000);
 let buffer = '';
 const incoming = chrome.stdio[4] as NodeJS.ReadableStream;
@@ -28,11 +32,20 @@ incoming.on('data', (chunk: string) => {
   buffer = parts.pop()!;
   for (const part of parts) {
     const message = JSON.parse(part);
+    if (message.id === 2) {
+      // An id alone does not prove the extension runs, so report whether its background started.
+      const running = message.result.targetInfos.some(
+        (t: { type: string; url: string }) => t.url.startsWith(`chrome-extension://${extensionId}/`) && /worker|background/.test(t.type),
+      );
+      console.log(`Background: ${running ? 'running' : 'not seen'}.`);
+      chrome.kill();
+    }
     if (message.id !== 1) continue;
     clearTimeout(timer);
     if (message.error) return fail(`Chrome refused the extension: ${JSON.stringify(message.error.message)}`);
     console.log(`Loaded extension ${message.result.id}.`);
-    if (values.check) chrome.kill();
+    extensionId = message.result.id;
+    if (values.check) setTimeout(() => send(2, 'Target.getTargets', {}), 3000);
     else console.log('Chrome stays open until you quit it.');
   }
 });
@@ -41,6 +54,4 @@ chrome.on('exit', () => {
   clearTimeout(timer);
   process.exit(process.exitCode ?? 0);
 });
-(chrome.stdio[3] as NodeJS.WritableStream).write(
-  `${JSON.stringify({ id: 1, method: 'Extensions.loadUnpacked', params: { path: values.extension } })}\0`,
-);
+send(1, 'Extensions.loadUnpacked', { path: values.extension });
