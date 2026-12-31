@@ -1,5 +1,5 @@
 // Shared contract. Node 24 type stripping: no enums, namespaces or parameter properties; import with .ts suffix.
-export const BROWSERS = ['chromium', 'chrome', 'firefox', 'safari'] as const;
+export const BROWSERS = ['chromium', 'chrome', 'firefox', 'iztok', 'safari'] as const;
 export type Browser = (typeof BROWSERS)[number];
 export type Support = 'works' | 'untested' | 'needs-port' | 'unsupported';
 

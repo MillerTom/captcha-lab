@@ -1,0 +1,168 @@
+{
+  "id": "buster",
+  "area": "local",
+  "fields": [
+    {
+      "key": "speechService",
+      "type": "select",
+      "label": "Speech service",
+      "default": "managed",
+      "choices": [
+        "managed",
+        "googleSpeechApi",
+        "witSpeechApi",
+        "ibmSpeechApi",
+        "microsoftSpeechApi"
+      ],
+      "evidence": "src/background/main.js:685"
+    },
+    {
+      "key": "enableManagedLocalServices",
+      "type": "boolean",
+      "label": "Managed: on-device models",
+      "default": true,
+      "evidence": "src/background/main.js:685"
+    },
+    {
+      "key": "enableManagedRemoteServices",
+      "type": "boolean",
+      "label": "Managed: remote services",
+      "default": true,
+      "evidence": "src/background/main.js:737"
+    },
+    {
+      "key": "googleSpeechApiKey",
+      "type": "string",
+      "label": "Google Speech API key",
+      "default": "",
+      "secret": true,
+      "evidence": "src/background/main.js:778"
+    },
+    {
+      "key": "ibmSpeechApiUrl",
+      "type": "string",
+      "label": "IBM Speech API URL",
+      "default": "",
+      "evidence": "src/background/main.js:795"
+    },
+    {
+      "key": "ibmSpeechApiKey",
+      "type": "string",
+      "label": "IBM Speech API key",
+      "default": "",
+      "secret": true,
+      "evidence": "src/background/main.js:795"
+    },
+    {
+      "key": "microsoftSpeechApiLoc",
+      "type": "select",
+      "label": "Azure region",
+      "default": "eastus",
+      "choices": [
+        "southafricanorth",
+        "eastasia",
+        "southeastasia",
+        "australiaeast",
+        "centralindia",
+        "japaneast",
+        "japanwest",
+        "koreacentral",
+        "canadacentral",
+        "northeurope",
+        "westeurope",
+        "francecentral",
+        "germanywestcentral",
+        "norwayeast",
+        "swedencentral",
+        "switzerlandnorth",
+        "switzerlandwest",
+        "uksouth",
+        "uaenorth",
+        "brazilsouth",
+        "qatarcentral",
+        "centralus",
+        "eastus",
+        "eastus2",
+        "northcentralus",
+        "southcentralus",
+        "westcentralus",
+        "westus",
+        "westus2",
+        "westus3"
+      ],
+      "evidence": "src/background/main.js:824"
+    },
+    {
+      "key": "microsoftSpeechApiKey",
+      "type": "string",
+      "label": "Azure Speech API key",
+      "default": "",
+      "secret": true,
+      "evidence": "src/background/main.js:824"
+    },
+    {
+      "key": "witSpeechApiKeys.english",
+      "type": "string",
+      "label": "Wit.ai API key (English)",
+      "default": null,
+      "secret": true,
+      "evidence": "src/background/main.js:416"
+    },
+    {
+      "key": "loadEnglishChallenge",
+      "type": "boolean",
+      "label": "Load challenges in English",
+      "default": true,
+      "evidence": "src/background/main.js:175"
+    },
+    {
+      "key": "tryEnglishSpeechModel",
+      "type": "boolean",
+      "label": "Retry with English model",
+      "default": true,
+      "evidence": "src/background/main.js:758"
+    },
+    {
+      "key": "simulateUserInput",
+      "type": "boolean",
+      "label": "Simulate user input (needs client app)",
+      "default": false,
+      "evidence": "src/base/main.js:433"
+    },
+    {
+      "key": "navigateWithKeyboard",
+      "type": "boolean",
+      "label": "Navigate with keyboard",
+      "default": false,
+      "evidence": "src/base/main.js:277"
+    },
+    {
+      "key": "autoUpdateClientApp",
+      "type": "boolean",
+      "label": "Auto-update client app",
+      "default": true,
+      "evidence": "src/base/main.js:433"
+    },
+    {
+      "key": "appTheme",
+      "type": "select",
+      "label": "Theme",
+      "default": "auto",
+      "choices": [
+        "auto",
+        "light",
+        "dark"
+      ],
+      "evidence": "src/utils/app.js:168"
+    },
+    {
+      "key": "showContribPage",
+      "type": "boolean",
+      "label": "Show contribution page",
+      "default": true,
+      "evidence": "src/utils/app.js:248"
+    }
+  ],
+  "note": "Write only after the extension has finished its install migrations (storageVersion present), which otherwise overwrite these with defaults; Wit.ai keys for other languages use the same witSpeechApiKeys.<language> shape.",
+  "after": "storageVersion"
+}

@@ -1,0 +1,165 @@
+{
+  "id": "capguru",
+  "area": "sync",
+  "fields": [
+    {
+      "key": "apikey",
+      "type": "string",
+      "label": "Cap.Guru API key",
+      "default": null,
+      "secret": true,
+      "evidence": "chrome/web/js/all/bg.js:1074"
+    },
+    {
+      "key": "onoff",
+      "type": "select",
+      "label": "Extension enabled",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/all/libcap.js:518"
+    },
+    {
+      "key": "recap",
+      "type": "select",
+      "label": "reCAPTCHA",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/recap.js:44"
+    },
+    {
+      "key": "recap3",
+      "type": "select",
+      "label": "reCAPTCHA v3 (paid per request)",
+      "default": "0",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/recap3.js:13"
+    },
+    {
+      "key": "hcap",
+      "type": "select",
+      "label": "hCaptcha",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/hcap.js:1"
+    },
+    {
+      "key": "hcap_autoopen",
+      "type": "select",
+      "label": "Auto-click hCaptcha checkbox",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/hcap.js:1"
+    },
+    {
+      "key": "turnstile",
+      "type": "select",
+      "label": "Turnstile",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/turnstile.js:167"
+    },
+    {
+      "key": "geetest",
+      "type": "select",
+      "label": "GeeTest",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/geetest.js:151"
+    },
+    {
+      "key": "funcap",
+      "type": "select",
+      "label": "FunCaptcha",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/funcap.js:36"
+    },
+    {
+      "key": "aws",
+      "type": "select",
+      "label": "AWS captcha",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/aws.js:306"
+    },
+    {
+      "key": "tiktok",
+      "type": "select",
+      "label": "TikTok captcha",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/tiktok.js:13"
+    },
+    {
+      "key": "binance",
+      "type": "select",
+      "label": "Binance captcha",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/binance.js:42"
+    },
+    {
+      "key": "imgcap",
+      "type": "select",
+      "label": "Image captcha menu",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/imgcap.js:566"
+    },
+    {
+      "key": "oth",
+      "type": "select",
+      "label": "Other captchas",
+      "default": "1",
+      "choices": [
+        "1",
+        "0"
+      ],
+      "evidence": "chrome/web/js/ya.js:1397"
+    },
+    {
+      "key": "excluded_sites",
+      "type": "string",
+      "label": "Excluded sites (JSON array as a string)",
+      "default": null,
+      "evidence": "chrome/web/js/all/bg.js:739"
+    }
+  ],
+  "note": "Switches are stored as the strings \"1\"/\"0\"; install only fills missing keys, though a config.json added to the package (not in the repo) would overwrite them."
+}

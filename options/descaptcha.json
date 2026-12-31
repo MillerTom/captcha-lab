@@ -1,0 +1,15 @@
+{
+  "id": "descaptcha",
+  "area": "local",
+  "fields": [
+    {
+      "key": "witApiKey",
+      "type": "string",
+      "label": "Wit.ai server token",
+      "default": null,
+      "secret": true,
+      "evidence": "background.js:14"
+    }
+  ],
+  "note": "The Wit.ai token is the only setting and is required."
+}

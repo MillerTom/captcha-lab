@@ -1,0 +1,6 @@
+{
+  "id": "sadcaptcha-tiktok",
+  "area": "none",
+  "fields": [],
+  "note": "The API key cannot be preset. You enter it in the popup on each site, and it is stored where that site can read it."
+}

@@ -1,0 +1,30 @@
+{
+  "id": "auto-captcha-llm",
+  "area": "local",
+  "fields": [
+    {
+      "key": "geminiApiKey",
+      "type": "string",
+      "label": "Gemini API key",
+      "default": null,
+      "secret": true,
+      "evidence": "background.js:110"
+    },
+    {
+      "key": "cloudVisionApiKey",
+      "type": "string",
+      "label": "Cloud Vision API key (takes priority)",
+      "default": null,
+      "secret": true,
+      "evidence": "background.js:111"
+    },
+    {
+      "key": "customModel",
+      "type": "string",
+      "label": "Gemini model override",
+      "default": null,
+      "evidence": "background.js:112"
+    }
+  ],
+  "note": "Which image and input field to use is recorded per hostname by clicking on each site, so it cannot be preset generically."
+}

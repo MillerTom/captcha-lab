@@ -1,0 +1,63 @@
+{
+  "id": "captcha-solver-ex",
+  "area": "local",
+  "fields": [
+    {
+      "key": "autoSolve",
+      "type": "boolean",
+      "label": "Solve automatically",
+      "default": false,
+      "evidence": "chromium/content.js:50"
+    },
+    {
+      "key": "humanCadence",
+      "type": "boolean",
+      "label": "Human-like typing",
+      "default": false,
+      "evidence": "chromium/content.js:51"
+    },
+    {
+      "key": "showStatusBadge",
+      "type": "boolean",
+      "label": "Show status badge",
+      "default": false,
+      "evidence": "chromium/content.js:52"
+    },
+    {
+      "key": "devicePref",
+      "type": "select",
+      "label": "Hardware acceleration",
+      "default": "auto",
+      "choices": [
+        "auto",
+        "webgpu",
+        "wasm"
+      ],
+      "evidence": "chromium/background.js:48"
+    },
+    {
+      "key": "uiLang",
+      "type": "select",
+      "label": "Options language",
+      "default": "en",
+      "choices": [
+        "en",
+        "ar",
+        "fr"
+      ],
+      "evidence": "chromium/options.js:130"
+    },
+    {
+      "key": "uiTheme",
+      "type": "select",
+      "label": "Options theme",
+      "default": "light",
+      "choices": [
+        "light",
+        "dark"
+      ],
+      "evidence": "chromium/options.js:131"
+    }
+  ],
+  "note": "Evidence is from the chromium folder; the firefox folder reads the same keys."
+}

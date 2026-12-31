@@ -1,0 +1,6 @@
+{
+  "id": "ikaptchasolve",
+  "area": "none",
+  "fields": [],
+  "note": "The source and committed bundle show no storage reads and the manifest has no storage permission, so there is nothing to set."
+}

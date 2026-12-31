@@ -1,0 +1,684 @@
+{
+  "id": "browsa",
+  "area": "local",
+  "fields": [
+    {
+      "key": "config.apiKey",
+      "type": "string",
+      "label": "Browsa API key",
+      "default": "",
+      "secret": true,
+      "evidence": "src/background.ts:148"
+    },
+    {
+      "key": "config.apiBase",
+      "type": "string",
+      "label": "API server URL",
+      "default": "https://captcha.browsa.io",
+      "evidence": "src/background.ts:93"
+    },
+    {
+      "key": "config.enabled",
+      "type": "boolean",
+      "label": "Extension enabled",
+      "default": true,
+      "evidence": "src/background.ts:148"
+    },
+    {
+      "key": "config.auto",
+      "type": "boolean",
+      "label": "Solve automatically",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.retries",
+      "type": "number",
+      "label": "Retries (0-3)",
+      "default": 1,
+      "evidence": "src/content/main.ts:117"
+    },
+    {
+      "key": "config.retryDelay",
+      "type": "number",
+      "label": "Retry delay (s, 1-60)",
+      "default": 3,
+      "evidence": "src/content/main.ts:119"
+    },
+    {
+      "key": "config.button",
+      "type": "select",
+      "label": "Solve button position",
+      "default": "beside",
+      "choices": [
+        "beside",
+        "top-right",
+        "bottom-right",
+        "bottom-left",
+        "off"
+      ],
+      "evidence": "src/content/main.ts:166"
+    },
+    {
+      "key": "config.siteMode",
+      "type": "select",
+      "label": "Site mode",
+      "default": "all",
+      "choices": [
+        "all",
+        "allow"
+      ],
+      "evidence": "src/lib/config.ts:369"
+    },
+    {
+      "key": "config.trustedInput",
+      "type": "boolean",
+      "label": "Trusted input (needs debugger permission)",
+      "default": false,
+      "evidence": "src/content/main.ts:128"
+    },
+    {
+      "key": "config.submitText",
+      "type": "boolean",
+      "label": "Press Enter after text captcha",
+      "default": false,
+      "evidence": "src/content/textcap.ts:146"
+    },
+    {
+      "key": "config.audioFirst",
+      "type": "boolean",
+      "label": "reCAPTCHA: try audio first",
+      "default": false,
+      "evidence": "src/content/recaptcha.ts:364"
+    },
+    {
+      "key": "config.types.recaptcha",
+      "type": "boolean",
+      "label": "Enable reCAPTCHA",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.recaptcha",
+      "type": "boolean",
+      "label": "Auto-solve reCAPTCHA",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.text",
+      "type": "boolean",
+      "label": "Enable Image text",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.text",
+      "type": "boolean",
+      "label": "Auto-solve Image text",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.geetest",
+      "type": "boolean",
+      "label": "Enable GeeTest",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.geetest",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.awswaf",
+      "type": "boolean",
+      "label": "Enable AWS WAF",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.awswaf",
+      "type": "boolean",
+      "label": "Auto-solve AWS WAF",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.altcha",
+      "type": "boolean",
+      "label": "Enable ALTCHA",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.altcha",
+      "type": "boolean",
+      "label": "Auto-solve ALTCHA",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.hcaptcha",
+      "type": "boolean",
+      "label": "Enable hCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.hcaptcha",
+      "type": "boolean",
+      "label": "Auto-solve hCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.rcaudio",
+      "type": "boolean",
+      "label": "Enable reCAPTCHA audio",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.rcaudio",
+      "type": "boolean",
+      "label": "Auto-solve reCAPTCHA audio",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.gt4icon",
+      "type": "boolean",
+      "label": "Enable GeeTest icons",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.gt4icon",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest icons",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.gt4match",
+      "type": "boolean",
+      "label": "Enable GeeTest IconCrush",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.gt4match",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest IconCrush",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.gt4gobang",
+      "type": "boolean",
+      "label": "Enable GeeTest gobang",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.gt4gobang",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest gobang",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.gt4nine",
+      "type": "boolean",
+      "label": "Enable GeeTest nine photos",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.gt4nine",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest nine photos",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.gt4svg",
+      "type": "boolean",
+      "label": "Enable GeeTest shapes",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.gt4svg",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest shapes",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.tcslide",
+      "type": "boolean",
+      "label": "Enable Tencent slide",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.tcslide",
+      "type": "boolean",
+      "label": "Auto-solve Tencent slide",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.tcclick",
+      "type": "boolean",
+      "label": "Enable Tencent click",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.tcclick",
+      "type": "boolean",
+      "label": "Auto-solve Tencent click",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.ydslide",
+      "type": "boolean",
+      "label": "Enable NetEase slide",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.ydslide",
+      "type": "boolean",
+      "label": "Auto-solve NetEase slide",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.ydinference",
+      "type": "boolean",
+      "label": "Enable NetEase tile swap",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.ydinference",
+      "type": "boolean",
+      "label": "Auto-solve NetEase tile swap",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.ydicon",
+      "type": "boolean",
+      "label": "Enable NetEase icons",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.ydicon",
+      "type": "boolean",
+      "label": "Auto-solve NetEase icons",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.dxrotate",
+      "type": "boolean",
+      "label": "Enable Dingxiang rotate",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.dxrotate",
+      "type": "boolean",
+      "label": "Auto-solve Dingxiang rotate",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.mtcaptcha",
+      "type": "boolean",
+      "label": "Enable MTCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.mtcaptcha",
+      "type": "boolean",
+      "label": "Auto-solve MTCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.cutcaptcha",
+      "type": "boolean",
+      "label": "Enable Cutcaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.cutcaptcha",
+      "type": "boolean",
+      "label": "Auto-solve Cutcaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.gslider",
+      "type": "boolean",
+      "label": "Enable Slider puzzle",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.types.gclick",
+      "type": "boolean",
+      "label": "Enable Click in order",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.types.gaudio",
+      "type": "boolean",
+      "label": "Enable Audio digits",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.types.smslide",
+      "type": "boolean",
+      "label": "Enable Shumei slide",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.smslide",
+      "type": "boolean",
+      "label": "Auto-solve Shumei slide",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.lemin",
+      "type": "boolean",
+      "label": "Enable Lemin",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.lemin",
+      "type": "boolean",
+      "label": "Auto-solve Lemin",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.arcaptcha",
+      "type": "boolean",
+      "label": "Enable ARCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.arcaptcha",
+      "type": "boolean",
+      "label": "Auto-solve ARCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.friendly",
+      "type": "boolean",
+      "label": "Enable Friendly Captcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.friendly",
+      "type": "boolean",
+      "label": "Auto-solve Friendly Captcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.yandex",
+      "type": "boolean",
+      "label": "Enable Yandex SmartCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.yandex",
+      "type": "boolean",
+      "label": "Auto-solve Yandex SmartCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.turnstile",
+      "type": "boolean",
+      "label": "Enable Turnstile",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.turnstile",
+      "type": "boolean",
+      "label": "Auto-solve Turnstile",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.captchafox",
+      "type": "boolean",
+      "label": "Enable CaptchaFox",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.captchafox",
+      "type": "boolean",
+      "label": "Auto-solve CaptchaFox",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.gt4phrase",
+      "type": "boolean",
+      "label": "Enable GeeTest phrases",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.gt4phrase",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest phrases",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.gt4word",
+      "type": "boolean",
+      "label": "Enable GeeTest words",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.gt4word",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest words",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.arkose",
+      "type": "boolean",
+      "label": "Enable Arkose",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.arkose",
+      "type": "boolean",
+      "label": "Auto-solve Arkose",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.prosopo",
+      "type": "boolean",
+      "label": "Enable Prosopo Procaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.prosopo",
+      "type": "boolean",
+      "label": "Auto-solve Prosopo Procaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.privatecaptcha",
+      "type": "boolean",
+      "label": "Enable Private Captcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.privatecaptcha",
+      "type": "boolean",
+      "label": "Auto-solve Private Captcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.trustcaptcha",
+      "type": "boolean",
+      "label": "Enable TrustCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.trustcaptcha",
+      "type": "boolean",
+      "label": "Auto-solve TrustCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.captchaeu",
+      "type": "boolean",
+      "label": "Enable captcha.eu",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.captchaeu",
+      "type": "boolean",
+      "label": "Auto-solve captcha.eu",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.smauto",
+      "type": "boolean",
+      "label": "Enable Shumei slide to the end",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.smauto",
+      "type": "boolean",
+      "label": "Auto-solve Shumei slide to the end",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.dxslide",
+      "type": "boolean",
+      "label": "Enable Dingxiang slide",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.dxslide",
+      "type": "boolean",
+      "label": "Auto-solve Dingxiang slide",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.gquestion",
+      "type": "boolean",
+      "label": "Enable Question in words",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.types.iconcaptcha",
+      "type": "boolean",
+      "label": "Enable IconCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.iconcaptcha",
+      "type": "boolean",
+      "label": "Auto-solve IconCaptcha",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.datadome",
+      "type": "boolean",
+      "label": "Enable DataDome slider",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.datadome",
+      "type": "boolean",
+      "label": "Auto-solve DataDome slider",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.cybersiara",
+      "type": "boolean",
+      "label": "Enable CyberSiARA",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.cybersiara",
+      "type": "boolean",
+      "label": "Auto-solve CyberSiARA",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    },
+    {
+      "key": "config.types.presshold",
+      "type": "boolean",
+      "label": "Enable Press & hold",
+      "default": true,
+      "evidence": "src/lib/config.ts:370"
+    },
+    {
+      "key": "config.autoTypes.presshold",
+      "type": "boolean",
+      "label": "Auto-solve Press & hold",
+      "default": true,
+      "evidence": "src/lib/config.ts:376"
+    }
+  ],
+  "note": "Defaults are for the Chrome build (Firefox leaves awswaf, cutcaptcha, turnstile, gt4phrase, prosopo, datadome, cybersiara, presshold off); site lists and custom selectors are not expressible, and trustedInput may also need a permission granted by clicking."
+}

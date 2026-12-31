@@ -1,0 +1,38 @@
+{
+  "id": "safeconduct",
+  "area": "local",
+  "fields": [
+    {
+      "key": "connection.apiKey",
+      "type": "string",
+      "label": "SafeConduct API key",
+      "default": null,
+      "secret": true,
+      "evidence": "src/shared/config.ts:177"
+    },
+    {
+      "key": "enabled",
+      "type": "boolean",
+      "label": "Extension enabled",
+      "default": true,
+      "evidence": "src/shared/config.ts:256"
+    },
+    {
+      "key": "choices.policy",
+      "type": "select",
+      "label": "Provider ranking",
+      "default": null,
+      "choices": [
+        "balanced",
+        "cheapest",
+        "fastest"
+      ],
+      "evidence": "src/shared/config.ts:199"
+    }
+  ],
+  "note": "connection.apiKey is accepted only if connection.keyId and connection.keyName are also strings (empty is allowed); other settings (proxy, sites, retries, providers) are read only from the packaged config.json, and choices.types is a list not expressible here.",
+  "companions": {
+    "connection.keyId": "",
+    "connection.keyName": ""
+  }
+}

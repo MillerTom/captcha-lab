@@ -1,5 +1,6 @@
 name: build check
-# Builds each catalog entry that needs a build and loads it into headless Chrome.
+# Builds each catalog entry that needs a build, loads it into headless Chrome and Firefox, and
+# checks that preset options reach its storage.
 # Runs third-party code, so: manual only, read-only token, no secrets, one throwaway runner per entry.
 on:
   workflow_dispatch:
@@ -25,6 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         id: ${{ fromJSON(needs.list.outputs.ids) }}
+        browser: [chrome, firefox]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +36,16 @@ jobs:
           node-version: 24
       # Lets Chrome keep its sandbox on this disposable runner.
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      - run: node src/smoke.ts "$ENTRY"
+      # The preinstalled Firefox is a snap, which cannot use profiles under /tmp.
+      - if: matrix.browser == 'firefox'
+        run: curl -sSL 'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64' | tar -xJ -C "$RUNNER_TEMP"
+      - run: |
+          status=0
+          node src/smoke.ts --browser="$BROWSER" "$ENTRY" || status=1
+          node src/verify-options.ts --browser="$BROWSER" "$ENTRY" || status=1
+          exit $status
         env:
           ENTRY: ${{ matrix.id }}
+          BROWSER: ${{ matrix.browser }}
           CAPTCHA_LAB_CHROME: /usr/bin/google-chrome
+          CAPTCHA_LAB_FIREFOX: ${{ runner.temp }}/firefox/firefox

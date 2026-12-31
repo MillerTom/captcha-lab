@@ -1,0 +1,51 @@
+{
+  "id": "icemellow-captchasolver",
+  "area": "local",
+  "fields": [
+    {
+      "key": "apiUrl",
+      "type": "string",
+      "label": "Solver server URL",
+      "default": "http://23.22.196.74:8844",
+      "evidence": "background.js:41"
+    },
+    {
+      "key": "xcaptchaUrl",
+      "type": "string",
+      "label": "xCaptcha server URL",
+      "default": "http://23.22.196.74:8899",
+      "evidence": "background.js:170"
+    },
+    {
+      "key": "apiKey",
+      "type": "string",
+      "label": "Solver server key",
+      "default": null,
+      "secret": true,
+      "evidence": "background.js:42"
+    },
+    {
+      "key": "autoSolve",
+      "type": "boolean",
+      "label": "Solve automatically",
+      "default": true,
+      "evidence": "content.js:598"
+    },
+    {
+      "key": "solveDelay",
+      "type": "number",
+      "label": "Delay before solving (ms)",
+      "default": 500,
+      "evidence": "content.js:605"
+    },
+    {
+      "key": "maxPollWait",
+      "type": "number",
+      "label": "Max wait for a result (s)",
+      "default": 120,
+      "evidence": "background.js:57"
+    }
+  ],
+  "note": "If unset, captchas go over plain HTTP to a hard-coded public IP with a hard-coded key (not copied here), and the per-type solve* toggles are omitted because only the popup reads them.",
+  "warning": "By default it sends CAPTCHAs over unencrypted HTTP to the fixed address 23.22.196.74, using a key built into the code."
+}

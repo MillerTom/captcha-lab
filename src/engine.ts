@@ -1,0 +1,116 @@
+// What the graphical installer does: list what can be installed, build it, and write launchers.
+import { execFile } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import type { Area, Extra, Values } from './adapt.ts';
+import { getAdapter } from './adapters/index.ts';
+import { binaryFor, NAMES } from './browsers.ts';
+import { buildTarget } from './build.ts';
+import { findEntry, loadCatalog } from './catalog.ts';
+import { fetchSource } from './fetch.ts';
+import { inspect, readManifest } from './inspect.ts';
+import { makePaths } from './paths.ts';
+import { BROWSERS, type Browser, type Entry, type Paths } from './types.ts';
+
+const exec = promisify(execFile);
+const src = (name: string) => fileURLToPath(new URL(name, import.meta.url));
+
+export interface Field { key: string; type: 'boolean' | 'string' | 'number' | 'select'; label: string; default: unknown; choices?: unknown[]; secret?: boolean }
+export interface Options extends Extra { area: Area; fields: Field[]; note?: string; warning?: string }
+
+export function optionsFor(id: string): Options {
+  const file = src(`../options/${id}.json`);
+  if (!existsSync(file)) return { area: 'none', fields: [], note: 'No options have been mapped for this extension.' };
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+/** Keep only known keys with the right type; the values come from a web page. */
+export function checkValues(options: Options, raw: Record<string, unknown>): Values {
+  const values: Values = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const field = options.fields.find((f) => f.key === key);
+    if (!field) throw new Error(`unknown option: ${key}`);
+    const ok = field.type === 'select' ? field.choices?.includes(value) : typeof value === field.type;
+    if (!ok) throw new Error(`wrong value for option ${key}`);
+    values[key] = value as Values[string];
+  }
+  return values;
+}
+
+export function state() {
+  return {
+    browsers: BROWSERS.map((id) => ({ id, name: NAMES[id], found: binaryFor(id) !== null })),
+    extensions: loadCatalog().entries.map((e) => ({
+      id: e.id, repo: e.repo, license: e.license, solving: e.solving, notes: e.notes ?? '',
+      support: Object.fromEntries(BROWSERS.map((b) => [b, e.targets[b]?.support ?? 'unsupported'])),
+      options: optionsFor(e.id),
+    })).filter((e) => Object.values(e.support).some((s) => s !== 'unsupported')),
+  };
+}
+
+export interface Request { browsers: Browser[]; extensions: Record<string, Record<string, unknown>> }
+export interface Result { browser: Browser; id: string; ok: boolean; message: string }
+
+async function installSafari(e: Entry, p: Paths): Promise<string> {
+  // The adapter's build steps, without the interactive ones: the person turns the extension on.
+  for (const step of getAdapter('safari').install(e, p)) {
+    if (!step.command || step.command.file.endsWith('osascript')) continue;
+    await exec(step.command.file, step.command.args, { maxBuffer: 64 * 1024 * 1024 });
+  }
+  return `Built. In Safari, turn on Developer > Allow unsigned extensions, then tick it under Settings > Extensions.`;
+}
+
+/** A double-clickable app that opens one browser with everything installed for it. */
+async function writeLauncher(b: Browser, ids: string[], p: Paths, appsDir: string): Promise<string> {
+  const binary = binaryFor(b)!;
+  const chromeFamily = b === 'chrome' || b === 'chromium';
+  const profile = join(p.home, 'profiles', '_lab', b);
+  const args = [
+    ...(chromeFamily ? [src('./chrome-pipe.ts')] : [src('./bidi.ts'), '--binary', binary]),
+    ...ids.flatMap((id) => ['--extension', resolve(p.output(findEntry(loadCatalog(), id), b))]),
+    '--profile', profile,
+  ];
+  const quote = (s: string) => `'${s.replaceAll("'", `'\\''`)}'`;
+  const env = chromeFamily ? `CAPTCHA_LAB_CHROME=${quote(binary)} ` : '';
+  const script = join(p.home, 'launchers', `${b}.sh`);
+  mkdirSync(join(p.home, 'launchers'), { recursive: true });
+  writeFileSync(script, `#!/bin/sh\nexec env ${env}${[process.execPath, ...args].map(quote).join(' ')}\n`);
+  chmodSync(script, 0o700);
+  mkdirSync(appsDir, { recursive: true });
+  const app = join(appsDir, `${NAMES[b]} with CAPTCHA Lab.app`);
+  const shell = `${quote(script)} > ${quote(script + '.log')} 2>&1 &`;
+  await exec('/usr/bin/osacompile', ['-o', app, '-e', `do shell script ${JSON.stringify(shell)}`]);
+  return app;
+}
+
+export async function install(request: Request, progress: (r: Result) => void, p: Paths = makePaths(), appsDir = join(homedir(), 'Applications', 'CAPTCHA Lab')): Promise<void> {
+  const catalog = loadCatalog();
+  for (const b of request.browsers) {
+    if (!BROWSERS.includes(b)) throw new Error(`unknown browser: ${b}`);
+    const done: string[] = [];
+    for (const [id, raw] of Object.entries(request.extensions)) {
+      try {
+        const e = findEntry(catalog, id);
+        if (b !== 'safari' && !binaryFor(b)) throw new Error(`${NAMES[b]} is not installed`);
+        const options = optionsFor(id);
+        await fetchSource(e, p);
+        const output = await buildTarget(e, b, p, { area: options.area, values: checkValues(options, raw), extra: options });
+        const blocker = getAdapter(b).blocker(readManifest(output)!);
+        if (blocker) throw new Error(blocker);
+        const access = inspect(output).allSites.length ? ' It can read every site you visit in this browser.' : '';
+        const message = b === 'safari' ? await installSafari(e, p) : 'Built.';
+        done.push(id);
+        progress({ browser: b, id, ok: true, message: message + access });
+      } catch (error) {
+        progress({ browser: b, id, ok: false, message: (error as Error).message.slice(-600) });
+      }
+    }
+    if (b !== 'safari' && done.length) {
+      const app = await writeLauncher(b, done, p, appsDir);
+      progress({ browser: b, id: '', ok: true, message: `Open "${app}" to start ${NAMES[b]} with ${done.length} extension(s).` });
+    }
+  }
+}

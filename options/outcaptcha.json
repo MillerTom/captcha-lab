@@ -1,0 +1,15 @@
+{
+  "id": "outcaptcha",
+  "area": "sync",
+  "fields": [
+    {
+      "key": "data",
+      "type": "string",
+      "label": "Google Speech API key",
+      "default": null,
+      "secret": true,
+      "evidence": "extension/background.js:15"
+    }
+  ],
+  "note": "The extension posts the key to a helper server on http://localhost:5000 (app.py) that the user must run, which sends it to Google speech."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "qim-recaptcha",
+  "area": "sync",
+  "fields": [
+    {
+      "key": "witAiToken",
+      "type": "string",
+      "label": "Wit.ai server token",
+      "default": null,
+      "secret": true,
+      "evidence": "extension/background.js:483"
+    }
+  ],
+  "note": "targetLanguage is fetched alongside the token but never used, so it is omitted."
+}

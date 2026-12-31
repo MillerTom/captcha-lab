@@ -1,0 +1,176 @@
+{
+  "id": "nevercaptcha",
+  "area": "local",
+  "fields": [
+    {
+      "key": "enabled",
+      "type": "boolean",
+      "label": "Extension enabled",
+      "default": true,
+      "evidence": "src/content/recaptcha.js:6"
+    },
+    {
+      "key": "recaptcha",
+      "type": "boolean",
+      "label": "Solve reCAPTCHA",
+      "default": true,
+      "evidence": "src/content/recaptcha.js:6"
+    },
+    {
+      "key": "hcaptcha",
+      "type": "boolean",
+      "label": "Solve hCaptcha",
+      "default": true,
+      "evidence": "src/content/hcaptcha.js:6"
+    },
+    {
+      "key": "textcaptcha",
+      "type": "boolean",
+      "label": "Solve text captchas",
+      "default": true,
+      "evidence": "src/content/textcaptcha.js:7"
+    },
+    {
+      "key": "turnstile",
+      "type": "boolean",
+      "label": "Solve Turnstile",
+      "default": true,
+      "evidence": "src/content/turnstile.js:12"
+    },
+    {
+      "key": "autoOpen",
+      "type": "boolean",
+      "label": "Open challenges automatically",
+      "default": true,
+      "evidence": "src/content/recaptcha.js:10"
+    },
+    {
+      "key": "trustedMouse",
+      "type": "boolean",
+      "label": "Real mouse (browser control)",
+      "default": true,
+      "evidence": "src/content/turnstile.js:13"
+    },
+    {
+      "key": "delay",
+      "type": "number",
+      "label": "Delay (ms)",
+      "default": 600,
+      "evidence": "src/content/recaptcha.js:16"
+    },
+    {
+      "key": "maxRounds",
+      "type": "number",
+      "label": "Maximum rounds",
+      "default": 8,
+      "evidence": "src/content/recaptcha.js:55"
+    },
+    {
+      "key": "provider",
+      "type": "select",
+      "label": "AI provider",
+      "default": "cerebras",
+      "choices": [
+        "cerebras",
+        "deepseek",
+        "custom"
+      ],
+      "evidence": "src/background.js:83"
+    },
+    {
+      "key": "textRules",
+      "type": "string",
+      "label": "Text captcha rules",
+      "default": "",
+      "evidence": "src/content/textcaptcha.js:10"
+    },
+    {
+      "key": "providers.cerebras.key",
+      "type": "string",
+      "label": "cerebras API key",
+      "default": "",
+      "secret": true,
+      "evidence": "src/background.js:12"
+    },
+    {
+      "key": "providers.cerebras.baseUrl",
+      "type": "string",
+      "label": "cerebras base URL",
+      "default": "https://api.cerebras.ai/v1",
+      "evidence": "src/background.js:10"
+    },
+    {
+      "key": "providers.cerebras.model",
+      "type": "string",
+      "label": "cerebras model",
+      "default": "qwen-3.8-27b",
+      "evidence": "src/background.js:13"
+    },
+    {
+      "key": "providers.cerebras.vision",
+      "type": "boolean",
+      "label": "cerebras supports images",
+      "default": true,
+      "evidence": "src/background.js:84"
+    },
+    {
+      "key": "providers.deepseek.key",
+      "type": "string",
+      "label": "deepseek API key",
+      "default": "",
+      "secret": true,
+      "evidence": "src/background.js:12"
+    },
+    {
+      "key": "providers.deepseek.baseUrl",
+      "type": "string",
+      "label": "deepseek base URL",
+      "default": "https://api.deepseek.com/v1",
+      "evidence": "src/background.js:10"
+    },
+    {
+      "key": "providers.deepseek.model",
+      "type": "string",
+      "label": "deepseek model",
+      "default": "deepseek-flash",
+      "evidence": "src/background.js:13"
+    },
+    {
+      "key": "providers.deepseek.vision",
+      "type": "boolean",
+      "label": "deepseek supports images",
+      "default": true,
+      "evidence": "src/background.js:84"
+    },
+    {
+      "key": "providers.custom.key",
+      "type": "string",
+      "label": "custom API key",
+      "default": "",
+      "secret": true,
+      "evidence": "src/background.js:12"
+    },
+    {
+      "key": "providers.custom.baseUrl",
+      "type": "string",
+      "label": "custom base URL",
+      "default": "https://openrouter.ai/api/v1",
+      "evidence": "src/background.js:10"
+    },
+    {
+      "key": "providers.custom.model",
+      "type": "string",
+      "label": "custom model",
+      "default": "qwen/qwen2.5-vl-72b-instruct",
+      "evidence": "src/background.js:13"
+    },
+    {
+      "key": "providers.custom.vision",
+      "type": "boolean",
+      "label": "custom supports images",
+      "default": true,
+      "evidence": "src/background.js:84"
+    }
+  ],
+  "note": "Keys are top-level in storage.local; each providers.<id> object is merged over its defaults."
+}

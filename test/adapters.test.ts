@@ -58,11 +58,13 @@ test('chromium loads the built extension into a dedicated profile', () => {
   assert.throws(() => getAdapter('chromium').launch(entry, makePaths('/tmp/a,b')), /comma/);
 });
 
-test('firefox runs web-ext with a dedicated profile and no config discovery', () => {
-  const c = commands(getAdapter('firefox').launch(entry, p)).find((x) => x.file === 'web-ext')!;
-  assert.ok(c.args.includes(`--firefox-profile=${p.profile(entry, 'firefox')}`));
-  assert.ok(c.args.includes(`--source-dir=${p.output(entry, 'firefox')}`));
-  assert.ok(c.args.includes('--no-config-discovery'));
+test('firefox and iztok load over BiDi with their own profile', () => {
+  for (const browser of ['firefox', 'iztok'] as const) {
+    const c = commands(getAdapter(browser).launch(entry, p))[0]!;
+    assert.match(c.args[0]!, /bidi\.ts$/);
+    assert.ok(c.args.includes(p.output(entry, browser)));
+    assert.ok(c.args.includes(p.profile(entry, browser)));
+  }
 });
 
 test('safari states that it is not isolated and keeps its files under home', () => {

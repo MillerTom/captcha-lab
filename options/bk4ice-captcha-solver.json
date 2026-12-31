@@ -1,0 +1,160 @@
+{
+  "id": "bk4ice-captcha-solver",
+  "area": "local",
+  "fields": [
+    {
+      "key": "captcha_solver_settings_v1.autoDetect",
+      "type": "boolean",
+      "label": "Detect captchas automatically",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:89"
+    },
+    {
+      "key": "captcha_solver_settings_v1.autoFill",
+      "type": "boolean",
+      "label": "Fill answers automatically",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:261"
+    },
+    {
+      "key": "captcha_solver_settings_v1.fillMode",
+      "type": "select",
+      "label": "Fill mode",
+      "default": "typewriter",
+      "choices": [
+        "typewriter",
+        "instant"
+      ],
+      "evidence": "src/extension/content/content.ts:301"
+    },
+    {
+      "key": "captcha_solver_settings_v1.typewriterIntervalMs",
+      "type": "number",
+      "label": "Typing interval (ms)",
+      "default": 100,
+      "evidence": "src/extension/content/content.ts:302"
+    },
+    {
+      "key": "captcha_solver_settings_v1.preserveFocus",
+      "type": "boolean",
+      "label": "Keep focus",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:303"
+    },
+    {
+      "key": "captcha_solver_settings_v1.lang",
+      "type": "select",
+      "label": "Language",
+      "default": null,
+      "choices": [
+        "zh",
+        "en"
+      ],
+      "evidence": "src/extension/content/content.ts:81"
+    },
+    {
+      "key": "captcha_solver_settings_v1.captchaTypes.textOcr",
+      "type": "boolean",
+      "label": "Solve text and math captchas",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:165"
+    },
+    {
+      "key": "captcha_solver_settings_v1.captchaTypes.slider",
+      "type": "boolean",
+      "label": "Solve slider captchas",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:166"
+    },
+    {
+      "key": "captcha_solver_settings_v1.captchaTypes.clickSelect",
+      "type": "boolean",
+      "label": "Solve click-in-order captchas",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:167"
+    },
+    {
+      "key": "captcha_solver_settings_v1.captchaTypes.recaptcha",
+      "type": "boolean",
+      "label": "Solve reCAPTCHA",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:168"
+    },
+    {
+      "key": "captcha_solver_settings_v1.captchaTypes.hcaptcha",
+      "type": "boolean",
+      "label": "Solve hCaptcha",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:169"
+    },
+    {
+      "key": "captcha_solver_settings_v1.scanIntervalMs",
+      "type": "number",
+      "label": "Scan interval (ms)",
+      "default": 2000,
+      "evidence": "src/extension/content/content.ts:103"
+    },
+    {
+      "key": "captcha_solver_settings_v1.showSolveIndicator",
+      "type": "boolean",
+      "label": "Show solve indicator",
+      "default": false,
+      "evidence": "src/extension/content/content.ts:82"
+    },
+    {
+      "key": "captcha_solver_settings_v1.visionVerify",
+      "type": "boolean",
+      "label": "Verify detections with vision model",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:53"
+    },
+    {
+      "key": "captcha_solver_settings_v1.minSize.w",
+      "type": "number",
+      "label": "Minimum image width",
+      "default": 50,
+      "evidence": "src/extension/content/content.ts:126"
+    },
+    {
+      "key": "captcha_solver_settings_v1.minSize.h",
+      "type": "number",
+      "label": "Minimum image height",
+      "default": 20,
+      "evidence": "src/extension/content/content.ts:126"
+    },
+    {
+      "key": "captcha_solver_settings_v1.maxSize.w",
+      "type": "number",
+      "label": "Maximum image width",
+      "default": 400,
+      "evidence": "src/extension/content/content.ts:127"
+    },
+    {
+      "key": "captcha_solver_settings_v1.maxSize.h",
+      "type": "number",
+      "label": "Maximum image height",
+      "default": 150,
+      "evidence": "src/extension/content/content.ts:127"
+    },
+    {
+      "key": "captcha_solver_settings_v1.math.autoCalculate",
+      "type": "boolean",
+      "label": "Calculate math captchas",
+      "default": true,
+      "evidence": "src/extension/content/content.ts:290"
+    },
+    {
+      "key": "captcha_solver_settings_v1.debug.logLevel",
+      "type": "select",
+      "label": "Log level",
+      "default": "info",
+      "choices": [
+        "info",
+        "debug",
+        "verbose"
+      ],
+      "evidence": "src/extension/content/logbuf.ts:49"
+    }
+  ],
+  "note": "Include version: 5 in the object; nested objects such as minSize should be written whole; vision service API keys (visionServices array), keyword and site lists are not expressible as fields; lang follows the browser only when nothing is stored."
+}

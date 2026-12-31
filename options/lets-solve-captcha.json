@@ -1,0 +1,14 @@
+{
+  "id": "lets-solve-captcha",
+  "area": "local",
+  "fields": [
+    {
+      "key": "useLocalAsr",
+      "type": "boolean",
+      "label": "Use local speech recognition",
+      "default": true,
+      "evidence": "src/background/main.js:5"
+    }
+  ],
+  "note": "Turning it off disables solving, as there is no other speech service."
+}

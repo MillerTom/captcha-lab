@@ -64,6 +64,27 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [docs/architecture.md](docs/architecture
 
 MIT for this tool. Catalogued extensions keep their own licenses and are not included here.
 
+## Graphical installer
+
+```
+sh scripts/make-installer-app.sh   # once; creates ~/Applications/CAPTCHA Lab/CAPTCHA Lab Installer.app
+node src/gui/server.ts             # or run it from a terminal
+```
+
+Pick browsers, pick extensions, set their options, press Install.
+
+| Browser | What Install does | What you do |
+|---|---|---|
+| Chrome, Chromium | Builds, then creates "<browser> with CAPTCHA Lab.app" | Open that app |
+| Firefox, Iztok | Same; the extensions are temporary add-ons loaded at each start | Open that app |
+| Safari | Builds and registers each extension | Turn on "Allow unsigned extensions", tick each one, grant site access |
+
+The launcher apps use their own browser profile. Safari has no separate profile here. Safari blocks software from
+ticking extensions, and it forgets "Allow unsigned extensions" whenever it quits. Preset options are written into the
+built copy; in Safari they apply once the extension is on. API keys end up in that copy under `~/.captcha-lab`.
+
+Loading and stored options are tested. **Whether an extension solves a CAPTCHA is not.**
+
 ## CI/CD
 
 - `test`: unit tests, then browser tests in Chromium and Firefox, on pushes to main and pull requests.

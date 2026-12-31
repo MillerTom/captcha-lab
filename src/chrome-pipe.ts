@@ -5,8 +5,8 @@ import { spawn } from 'node:child_process';
 import { parseArgs } from 'node:util';
 
 const CHROME = process.env.CAPTCHA_LAB_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const { values } = parseArgs({ options: { extension: { type: 'string' }, profile: { type: 'string' }, check: { type: 'boolean', default: false } } });
-if (!values.extension || !values.profile) throw new Error('usage: chrome-pipe.ts --extension <dir> --profile <dir> [--check]');
+const { values } = parseArgs({ options: { extension: { type: 'string', multiple: true }, profile: { type: 'string' }, check: { type: 'boolean', default: false } } });
+if (!values.extension?.length || !values.profile) throw new Error('usage: chrome-pipe.ts --extension <dir> --profile <dir> [--check]');
 
 const chrome = spawn(CHROME, [
   `--user-data-dir=${values.profile}`, '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
@@ -21,9 +21,11 @@ function fail(message: string): void {
 
 const send = (id: number, method: string, params: object) =>
   (chrome.stdio[3] as NodeJS.WritableStream).write(`${JSON.stringify({ id, method, params })}\0`);
-let extensionId = '';
-
-const timer = setTimeout(() => fail('Chrome did not answer. Is this profile already open?'), 30_000);
+// Request 1..n loads the extensions; request 0 asks which background pages came up.
+const wanted = values.extension;
+const loaded: string[] = [];
+const load = (n: number) => send(n + 1, 'Extensions.loadUnpacked', { path: wanted[n] });
+const timer = setTimeout(() => fail('Chrome did not answer. Is this profile already open?'), 60_000);
 let buffer = '';
 const incoming = chrome.stdio[4] as NodeJS.ReadableStream;
 incoming.setEncoding('utf8');
@@ -32,20 +34,23 @@ incoming.on('data', (chunk: string) => {
   buffer = parts.pop()!;
   for (const part of parts) {
     const message = JSON.parse(part);
-    if (message.id === 2) {
-      // An id alone does not prove the extension runs, so report whether its background started.
-      const running = message.result.targetInfos.some(
-        (t: { type: string; url: string }) => t.url.startsWith(`chrome-extension://${extensionId}/`) && /worker|background/.test(t.type),
-      );
-      console.log(`Background: ${running ? 'running' : 'not seen'}.`);
+    if (message.id === 0) {
+      // An id alone does not prove an extension runs, so report whether its background started.
+      for (const id of loaded) {
+        const running = message.result.targetInfos.some(
+          (t: { type: string; url: string }) => t.url.startsWith(`chrome-extension://${id}/`) && /worker|background/.test(t.type),
+        );
+        console.log(`Background: ${running ? 'running' : 'not seen'}.`);
+      }
       chrome.kill();
     }
-    if (message.id !== 1) continue;
-    clearTimeout(timer);
+    if (!(message.id >= 1)) continue;
     if (message.error) return fail(`Chrome refused the extension: ${JSON.stringify(message.error.message)}`);
     console.log(`Loaded extension ${message.result.id}.`);
-    extensionId = message.result.id;
-    if (values.check) setTimeout(() => send(2, 'Target.getTargets', {}), 3000);
+    loaded.push(message.result.id);
+    if (loaded.length < wanted.length) { load(loaded.length); continue; }
+    clearTimeout(timer);
+    if (values.check) setTimeout(() => send(0, 'Target.getTargets', {}), 3000);
     else console.log('Chrome stays open until you quit it.');
   }
 });
@@ -54,4 +59,4 @@ chrome.on('exit', () => {
   clearTimeout(timer);
   process.exit(process.exitCode ?? 0);
 });
-send(1, 'Extensions.loadUnpacked', { path: values.extension });
+load(0);

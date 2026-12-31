@@ -1,0 +1,155 @@
+{
+  "id": "anticaptcha-extension",
+  "area": "local",
+  "fields": [
+    {
+      "key": "config.api_base_url",
+      "type": "string",
+      "label": "Solver API base URL",
+      "default": "",
+      "evidence": "src/background/api-client.js:25"
+    },
+    {
+      "key": "config.api_key",
+      "type": "string",
+      "label": "Solver API key",
+      "default": "",
+      "secret": true,
+      "evidence": "src/background/api-client.js:26"
+    },
+    {
+      "key": "config.enabled",
+      "type": "boolean",
+      "label": "Extension enabled",
+      "default": true,
+      "evidence": "src/background/messages.js:72"
+    },
+    {
+      "key": "config.auto_solve",
+      "type": "boolean",
+      "label": "Solve automatically",
+      "default": true,
+      "evidence": "src/background/messages.js:73"
+    },
+    {
+      "key": "config.auto_submit",
+      "type": "boolean",
+      "label": "Submit forms automatically",
+      "default": true,
+      "evidence": "src/content/content.js:147"
+    },
+    {
+      "key": "config.render_mode",
+      "type": "select",
+      "label": "Render mode",
+      "default": "widget",
+      "choices": [
+        "widget",
+        "page"
+      ],
+      "evidence": "src/background/queue.js:46"
+    },
+    {
+      "key": "config.send_full_url",
+      "type": "boolean",
+      "label": "Send full page URL",
+      "default": false,
+      "evidence": "src/background/queue.js:43"
+    },
+    {
+      "key": "config.types.turnstile",
+      "type": "boolean",
+      "label": "Solve turnstile",
+      "default": true,
+      "evidence": "src/background/queue.js:52"
+    },
+    {
+      "key": "config.types.hcaptcha",
+      "type": "boolean",
+      "label": "Solve hcaptcha",
+      "default": true,
+      "evidence": "src/background/queue.js:52"
+    },
+    {
+      "key": "config.types.recaptcha_v2",
+      "type": "boolean",
+      "label": "Solve recaptcha v2",
+      "default": true,
+      "evidence": "src/background/queue.js:52"
+    },
+    {
+      "key": "config.types.image_text",
+      "type": "boolean",
+      "label": "Solve image text",
+      "default": true,
+      "evidence": "src/background/queue.js:52"
+    },
+    {
+      "key": "config.types.recaptcha_v3",
+      "type": "boolean",
+      "label": "Solve recaptcha v3",
+      "default": false,
+      "evidence": "src/background/queue.js:52"
+    },
+    {
+      "key": "config.types.yandex_smartcaptcha",
+      "type": "boolean",
+      "label": "Solve yandex smartcaptcha",
+      "default": false,
+      "evidence": "src/background/queue.js:52"
+    },
+    {
+      "key": "config.max_wait_s",
+      "type": "number",
+      "label": "Maximum wait (s, 30-1800)",
+      "default": 180,
+      "evidence": "src/background/queue.js:371"
+    },
+    {
+      "key": "config.max_attempts",
+      "type": "number",
+      "label": "Maximum attempts (1-5)",
+      "default": 2,
+      "evidence": "src/background/queue.js:349"
+    },
+    {
+      "key": "config.submit_delay_ms",
+      "type": "number",
+      "label": "Submit delay (ms, 0-5000)",
+      "default": 400,
+      "evidence": "src/content/content.js:181"
+    },
+    {
+      "key": "config.image_fetch",
+      "type": "select",
+      "label": "Image fetch policy",
+      "default": "same_origin",
+      "choices": [
+        "off",
+        "same_origin",
+        "allowlist"
+      ],
+      "evidence": "src/background/image-loader.js:65"
+    },
+    {
+      "key": "config.show_indicator",
+      "type": "boolean",
+      "label": "Show page indicator",
+      "default": true,
+      "evidence": "src/content/page-state.js:34"
+    },
+    {
+      "key": "config.log_level",
+      "type": "select",
+      "label": "Log level",
+      "default": "error",
+      "choices": [
+        "silent",
+        "error",
+        "info"
+      ],
+      "evidence": "src/shared/log.js:31"
+    }
+  ],
+  "note": "Needs both api_base_url (https, or http on localhost) and api_key to solve; host and origin lists are arrays not expressible here, and page_control is in the schema but no read was found."
+}

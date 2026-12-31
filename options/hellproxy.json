@@ -1,0 +1,98 @@
+{
+  "id": "hellproxy",
+  "area": "local",
+  "fields": [
+    {
+      "key": "enabled",
+      "type": "boolean",
+      "label": "Extension enabled",
+      "default": true,
+      "evidence": "extension/content/turnstile.js:86"
+    },
+    {
+      "key": "recaptcha_auto_open",
+      "type": "boolean",
+      "label": "reCAPTCHA: open automatically",
+      "default": true,
+      "evidence": "extension/captcha/recaptcha.js:937"
+    },
+    {
+      "key": "recaptcha_auto_solve",
+      "type": "boolean",
+      "label": "reCAPTCHA: solve automatically",
+      "default": true,
+      "evidence": "extension/captcha/recaptcha.js:944"
+    },
+    {
+      "key": "recaptcha_delay_between_clicks",
+      "type": "number",
+      "label": "reCAPTCHA delay between clicks (ms)",
+      "default": 300,
+      "evidence": "extension/captcha/recaptcha.js:710"
+    },
+    {
+      "key": "recaptcha_delay_dynamic_reveal",
+      "type": "number",
+      "label": "reCAPTCHA delay for new tiles (ms)",
+      "default": 850,
+      "evidence": "extension/captcha/recaptcha.js:711"
+    },
+    {
+      "key": "recaptcha_delay_before_verify",
+      "type": "number",
+      "label": "reCAPTCHA delay before verify (ms)",
+      "default": 850,
+      "evidence": "extension/captcha/recaptcha.js:712"
+    },
+    {
+      "key": "hcaptcha_auto_open",
+      "type": "boolean",
+      "label": "hCaptcha: open automatically",
+      "default": true,
+      "evidence": "extension/hcaptcha.js:414"
+    },
+    {
+      "key": "hcaptcha_auto_solve",
+      "type": "boolean",
+      "label": "hCaptcha: solve automatically",
+      "default": true,
+      "evidence": "extension/hcaptcha.js:420"
+    },
+    {
+      "key": "hcaptcha_click_delay_time",
+      "type": "number",
+      "label": "hCaptcha click delay (ms)",
+      "default": 300,
+      "evidence": "extension/hcaptcha.js:352"
+    },
+    {
+      "key": "hcaptcha_solve_delay_time",
+      "type": "number",
+      "label": "hCaptcha solve delay (ms)",
+      "default": 3000,
+      "evidence": "extension/hcaptcha.js:336"
+    },
+    {
+      "key": "hcaptcha_reload_delay_time",
+      "type": "number",
+      "label": "hCaptcha reload delay (ms)",
+      "default": 0,
+      "evidence": "extension/hcaptcha.js:328"
+    },
+    {
+      "key": "oocl_auto_solve",
+      "type": "boolean",
+      "label": "OOCL rotation puzzle: solve automatically",
+      "default": true,
+      "evidence": "extension/content/oocl.js:314"
+    },
+    {
+      "key": "turnstile_auto_open",
+      "type": "boolean",
+      "label": "Turnstile: click checkbox",
+      "default": true,
+      "evidence": "extension/content/turnstile.js:86"
+    }
+  ],
+  "note": "There is no settings screen, but these storage keys are read; defaults are seeded only for missing keys, so presets survive."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "captchaerpide",
+  "area": "local",
+  "fields": [
+    {
+      "key": "settings.apiKey",
+      "type": "string",
+      "label": "CaptchaERPIDE API key (cap_...)",
+      "default": "",
+      "secret": true,
+      "evidence": "src/background.ts:132"
+    },
+    {
+      "key": "settings.autoSolve",
+      "type": "boolean",
+      "label": "Solve automatically",
+      "default": true,
+      "evidence": "src/content.ts:508"
+    }
+  ],
+  "note": "settings.enabledTypes is read but is a string array that this shape cannot express, and settings.provider is omitted because only the options page reads it."
+}

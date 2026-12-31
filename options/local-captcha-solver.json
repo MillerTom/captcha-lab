@@ -1,0 +1,106 @@
+{
+  "id": "local-captcha-solver",
+  "area": "local",
+  "fields": [
+    {
+      "key": "captcha-settings.accessMode",
+      "type": "select",
+      "label": "Sites for image captchas",
+      "default": "selected",
+      "choices": [
+        "all",
+        "selected"
+      ],
+      "evidence": "src/platform/settings-store.ts:352"
+    },
+    {
+      "key": "captcha-settings.sliderAccessMode",
+      "type": "select",
+      "label": "Sites for slider captchas",
+      "default": "selected",
+      "choices": [
+        "all",
+        "selected"
+      ],
+      "evidence": "src/platform/settings-store.ts:364"
+    },
+    {
+      "key": "captcha-settings.sliderActivationPolicy",
+      "type": "select",
+      "label": "Slider activation",
+      "default": "known",
+      "choices": [
+        "known",
+        "all",
+        "never"
+      ],
+      "evidence": "src/platform/settings-store.ts:365"
+    },
+    {
+      "key": "captcha-settings.autoFill",
+      "type": "boolean",
+      "label": "Fill results automatically",
+      "default": true,
+      "evidence": "src/platform/settings-store.ts:376"
+    },
+    {
+      "key": "captcha-settings.directFill",
+      "type": "boolean",
+      "label": "Fill directly on manual recognition",
+      "default": false,
+      "evidence": "src/platform/settings-store.ts:377"
+    },
+    {
+      "key": "captcha-settings.autoFillConfidence",
+      "type": "number",
+      "label": "Auto-fill confidence (0.80-0.99)",
+      "default": 0.95,
+      "evidence": "src/platform/settings-store.ts:378"
+    },
+    {
+      "key": "captcha-settings.copyOnNoField",
+      "type": "boolean",
+      "label": "Copy result when no field",
+      "default": false,
+      "evidence": "src/platform/settings-store.ts:375"
+    },
+    {
+      "key": "captcha-settings.recognitionShortcut",
+      "type": "select",
+      "label": "Recognition shortcut",
+      "default": "middle",
+      "choices": [
+        "middle",
+        "ctrl-click",
+        "alt-click",
+        "shift-click"
+      ],
+      "evidence": "src/platform/settings-store.ts:379"
+    },
+    {
+      "key": "captcha-settings.interfaceLocale",
+      "type": "select",
+      "label": "Language",
+      "default": "system",
+      "choices": [
+        "system",
+        "zh_CN",
+        "en"
+      ],
+      "evidence": "src/platform/settings-store.ts:380"
+    },
+    {
+      "key": "captcha-settings.onboardingComplete",
+      "type": "boolean",
+      "label": "Onboarding done",
+      "default": false,
+      "evidence": "src/platform/settings-store.ts:381"
+    }
+  ],
+  "note": "The captcha-settings object must also carry version: 12, disabledHosts: [] and selectedSites: [] or it is discarded as a whole by most readers; 'all' access still needs a host permission the user must grant, and per-site lists are not listed here.",
+  "companions": {
+    "captcha-settings.version": 12,
+    "captcha-settings.disabledHosts": [],
+    "captcha-settings.selectedSites": []
+  }
+}

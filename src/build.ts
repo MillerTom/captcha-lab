@@ -5,11 +5,12 @@ import { existsSync } from 'node:fs';
 import { chmod, copyFile, cp, lstat, mkdir, mkdtemp, readdir, realpath, rename, rm, stat } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { adapt, type Area, type Extra, type Values } from './adapt.ts';
 import type { Browser, Entry, Paths, Target } from './types.ts';
 
 export interface RunOptions { cwd?: string; env?: NodeJS.ProcessEnv; timeout?: number }
 export type Runner = (file: string, args: string[], options?: RunOptions) => Promise<void>;
-export interface BuildOptions { run?: Runner; patchesDir?: string }
+export interface BuildOptions { run?: Runner; patchesDir?: string; area?: Area; values?: Values; extra?: Extra }
 
 const PODMAN = '/run/current-system/sw/bin/podman';
 const PATCHES = fileURLToPath(new URL('../patches/', import.meta.url));
@@ -181,6 +182,7 @@ export async function buildTarget(e: Entry, b: Browser, p: Paths, options: Build
     if (!(await lstat(join(staged, 'manifest.json')).catch(() => null))?.isFile()) {
       throw new Error(`no manifest.json in ${target.dir}`);
     }
+    adapt(staged, e.id, b, options.area, options.values, options.extra);
     await replaceDir(staged, output, join(staging, 'old'));
     return output;
   } finally {

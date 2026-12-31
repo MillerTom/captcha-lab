@@ -1,0 +1,221 @@
+{
+  "id": "deathbycaptcha-firefox",
+  "area": "local",
+  "fields": [
+    {
+      "key": "config.userName",
+      "type": "string",
+      "label": "DeathByCaptcha username",
+      "default": null,
+      "evidence": "background/background.js:18"
+    },
+    {
+      "key": "config.passWord",
+      "type": "string",
+      "label": "DeathByCaptcha password",
+      "default": null,
+      "secret": true,
+      "evidence": "background/background.js:18"
+    },
+    {
+      "key": "config.isPluginEnabled",
+      "type": "boolean",
+      "label": "Extension enabled",
+      "default": true,
+      "evidence": "content/script.js:53"
+    },
+    {
+      "key": "config.enabledForNormal",
+      "type": "boolean",
+      "label": "Handle image captchas",
+      "default": true,
+      "evidence": "content/captcha/normal/processor.js:6"
+    },
+    {
+      "key": "config.autoSolveNormal",
+      "type": "boolean",
+      "label": "Auto-solve image captchas",
+      "default": false,
+      "evidence": "content/captcha/normal/processor.js:13"
+    },
+    {
+      "key": "config.enabledForRecaptchaV2",
+      "type": "boolean",
+      "label": "Handle reCAPTCHA v2",
+      "default": true,
+      "evidence": "content/captcha/recaptcha/processor.js:6"
+    },
+    {
+      "key": "config.autoSolveRecaptchaV2",
+      "type": "boolean",
+      "label": "Auto-solve reCAPTCHA v2",
+      "default": false,
+      "evidence": "content/captcha/recaptcha/processor.js:35"
+    },
+    {
+      "key": "config.enabledForInvisibleRecaptchaV2",
+      "type": "boolean",
+      "label": "Handle invisible reCAPTCHA v2",
+      "default": true,
+      "evidence": "content/captcha/recaptcha/processor.js:7"
+    },
+    {
+      "key": "config.autoSolveInvisibleRecaptchaV2",
+      "type": "boolean",
+      "label": "Auto-solve invisible reCAPTCHA v2",
+      "default": false,
+      "evidence": "content/captcha/recaptcha/processor.js:36"
+    },
+    {
+      "key": "config.enabledForRecaptchaV3",
+      "type": "boolean",
+      "label": "Handle reCAPTCHA v3",
+      "default": true,
+      "evidence": "content/captcha/recaptcha/processor.js:8"
+    },
+    {
+      "key": "config.autoSolveRecaptchaV3",
+      "type": "boolean",
+      "label": "Auto-solve reCAPTCHA v3",
+      "default": false,
+      "evidence": "content/captcha/recaptcha/processor.js:37"
+    },
+    {
+      "key": "config.enabledForHCaptcha",
+      "type": "boolean",
+      "label": "Handle hCaptcha",
+      "default": false,
+      "evidence": "content/captcha/hcaptcha/processor.js:6"
+    },
+    {
+      "key": "config.autoSolveHCaptcha",
+      "type": "boolean",
+      "label": "Auto-solve hCaptcha",
+      "default": false,
+      "evidence": "content/captcha/hcaptcha/processor.js:24"
+    },
+    {
+      "key": "config.enabledForGeetest",
+      "type": "boolean",
+      "label": "Handle GeeTest",
+      "default": true,
+      "evidence": "content/captcha/geetest/processor.js:6"
+    },
+    {
+      "key": "config.autoSolveGeetest",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest",
+      "default": false,
+      "evidence": "content/captcha/geetest/processor.js:29"
+    },
+    {
+      "key": "config.enabledForGeetest_v4",
+      "type": "boolean",
+      "label": "Handle GeeTest v4",
+      "default": true,
+      "evidence": "content/captcha/geetest_v4/processor.js:6"
+    },
+    {
+      "key": "config.autoSolveGeetest_v4",
+      "type": "boolean",
+      "label": "Auto-solve GeeTest v4",
+      "default": false,
+      "evidence": "content/captcha/geetest_v4/processor.js:25"
+    },
+    {
+      "key": "config.enabledForArkoselabs",
+      "type": "boolean",
+      "label": "Handle Arkose Labs",
+      "default": false,
+      "evidence": "content/captcha/arkoselabs/processor.js:6"
+    },
+    {
+      "key": "config.autoSolveArkoselabs",
+      "type": "boolean",
+      "label": "Auto-solve Arkose Labs",
+      "default": false,
+      "evidence": "content/captcha/arkoselabs/processor.js:18"
+    },
+    {
+      "key": "config.recaptchaV3MinScore",
+      "type": "number",
+      "label": "reCAPTCHA v3 minimum score",
+      "default": 0.5,
+      "evidence": "content/captcha/recaptcha/processor.js:79"
+    },
+    {
+      "key": "config.autoSubmitForms",
+      "type": "boolean",
+      "label": "Submit forms automatically",
+      "default": false,
+      "evidence": "content/script.js:129"
+    },
+    {
+      "key": "config.submitFormsDelay",
+      "type": "number",
+      "label": "Submit delay (s)",
+      "default": 0,
+      "evidence": "content/script.js:130"
+    },
+    {
+      "key": "config.repeatOnErrorTimes",
+      "type": "number",
+      "label": "Retries on error",
+      "default": 0,
+      "evidence": "content/script.js:177"
+    },
+    {
+      "key": "config.repeatOnErrorDelay",
+      "type": "number",
+      "label": "Retry delay (s)",
+      "default": 0,
+      "evidence": "content/script.js:180"
+    },
+    {
+      "key": "config.buttonPosition",
+      "type": "select",
+      "label": "Button position",
+      "default": "inner",
+      "choices": [
+        "inner",
+        "fixed"
+      ],
+      "evidence": "content/script.js:204"
+    },
+    {
+      "key": "config.useProxy",
+      "type": "boolean",
+      "label": "Use proxy",
+      "default": false,
+      "evidence": "content/script.js:186"
+    },
+    {
+      "key": "config.proxytype",
+      "type": "select",
+      "label": "Proxy type",
+      "default": "HTTP",
+      "choices": [
+        "HTTP",
+        "HTTPS"
+      ],
+      "evidence": "content/script.js:193"
+    },
+    {
+      "key": "config.proxy",
+      "type": "string",
+      "label": "Proxy (may contain login:password)",
+      "default": "",
+      "secret": true,
+      "evidence": "content/script.js:188"
+    },
+    {
+      "key": "config.blackListDomain",
+      "type": "string",
+      "label": "Blocked domains (one per line)",
+      "default": "example.com\ndeathbycaptcha.com/login\n",
+      "evidence": "content/script.js:5"
+    }
+  ],
+  "note": "All values live in one 'config' object merged over defaults, so a partial object works; warning: the API client sends the username and password over plain HTTP (common/api.js:206). The Firefox options page hides hCaptcha and Arkose, though the code still reads them.",
+  "warning": "It sends your username and password over unencrypted HTTP, so others on the network can read them."
+}

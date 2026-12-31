@@ -1,0 +1,6 @@
+{
+  "id": "turnstile-solver",
+  "area": "none",
+  "fields": [],
+  "note": "No user settings; only internal click budget and declined-tab state in chrome.storage.session."
+}

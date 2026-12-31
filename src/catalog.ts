@@ -67,6 +67,9 @@ export function validate(data: unknown): Catalog {
       if (!(BROWSERS as readonly string[]).includes(browser)) fail(id, `unknown browser ${JSON.stringify(browser)}`);
       target(value, `${id}.targets.${browser}`);
     }
+    // Iztok is a Firefox build, so it takes the Firefox target unless the catalog says otherwise.
+    const targets = e.targets as Record<string, unknown>;
+    if (targets.firefox && !targets.iztok) targets.iztok = targets.firefox;
   }
   return root as unknown as Catalog;
 }

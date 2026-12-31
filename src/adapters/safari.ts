@@ -20,13 +20,13 @@ const NOT_ISOLATED: Step = {
 const SCRIPT = fileURLToPath(new URL('../../scripts/safari-allow-unsigned.applescript', import.meta.url));
 
 const allow = (e: Entry): Step => ({
-  description: 'Allow unsigned extensions and enable this one (enter your password if Safari asks; needs Accessibility access)',
-  command: { file: '/usr/bin/osascript', args: [SCRIPT, e.id] },
+  description: 'Allow unsigned extensions (enter your password if Safari asks; needs Accessibility access)',
+  command: { file: '/usr/bin/osascript', args: [SCRIPT] },
 });
 
 const ENABLE: Step = {
-  description: 'Check the extension is enabled',
-  manual: 'In Safari > Settings > Extensions, tick the extension. If the step above failed, first turn on "Allow unsigned extensions" under Settings > Developer.',
+  description: 'Turn the extension on yourself',
+  manual: 'In Safari > Settings > Extensions, tick the extension (Safari blocks software from doing this). If the step above failed, first turn on "Allow unsigned extensions" under Settings > Developer.',
 };
 
 export const safari: Adapter = {

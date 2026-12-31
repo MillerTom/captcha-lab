@@ -1,0 +1,234 @@
+{
+  "id": "tertuyul-shortlink",
+  "area": "local",
+  "fields": [
+    {
+      "key": "config.apiKey",
+      "type": "string",
+      "label": "Tertuyul API key",
+      "default": null,
+      "secret": true,
+      "evidence": "background/background.js:13"
+    },
+    {
+      "key": "config.email",
+      "type": "string",
+      "label": "Account email (required to activate)",
+      "default": null,
+      "evidence": "content/script.js:148"
+    },
+    {
+      "key": "config.isPluginEnabled",
+      "type": "boolean",
+      "label": "Extension enabled",
+      "default": true,
+      "evidence": "service_worker.js:31"
+    },
+    {
+      "key": "config.autoSubmitForms",
+      "type": "boolean",
+      "label": "Auto-submit forms",
+      "default": false,
+      "evidence": "content/script.js:432"
+    },
+    {
+      "key": "config.submitFormsDelay",
+      "type": "number",
+      "label": "Submit delay (s)",
+      "default": 3,
+      "evidence": "content/script.js:434"
+    },
+    {
+      "key": "config.afterDecisionAntibot",
+      "type": "boolean",
+      "label": "Run after anti-bot is solved",
+      "default": true,
+      "evidence": "content/script.js:382"
+    },
+    {
+      "key": "config.refreshPage",
+      "type": "boolean",
+      "label": "Refresh page on failure",
+      "default": true,
+      "evidence": "content/script.js:673"
+    },
+    {
+      "key": "config.deleteCoockie",
+      "type": "boolean",
+      "label": "Delete cookies on refresh",
+      "default": false,
+      "evidence": "content/script.js:674"
+    },
+    {
+      "key": "config.oneCaptchaPerPage",
+      "type": "boolean",
+      "label": "One captcha per page",
+      "default": false,
+      "evidence": "content/script.js:417"
+    },
+    {
+      "key": "config.solverPanelPinned",
+      "type": "boolean",
+      "label": "Pin solver panel",
+      "default": false,
+      "evidence": "content/script.js:645"
+    },
+    {
+      "key": "config.interceptorRecaptcha",
+      "type": "boolean",
+      "label": "reCAPTCHA interceptor",
+      "default": true,
+      "evidence": "content/script.js:186"
+    },
+    {
+      "key": "config.attemptsLimit",
+      "type": "number",
+      "label": "Attempts limit (0 = unlimited)",
+      "default": 5,
+      "evidence": "content/script.js:703"
+    },
+    {
+      "key": "config.solveNormal",
+      "type": "boolean",
+      "label": "Solve image captcha",
+      "default": true,
+      "evidence": "content/captcha/normal/processor.js:71"
+    },
+    {
+      "key": "config.solveSmartCaptcha",
+      "type": "boolean",
+      "label": "Solve SmartCaptcha (image)",
+      "default": true,
+      "evidence": "content/captcha/normal/processor.js:71"
+    },
+    {
+      "key": "config.solveRecaptchaV2",
+      "type": "boolean",
+      "label": "Solve reCAPTCHA v2",
+      "default": true,
+      "evidence": "content/captcha/recaptcha/processor.js:4"
+    },
+    {
+      "key": "config.solveRecaptchaV3",
+      "type": "boolean",
+      "label": "Solve reCAPTCHA v3",
+      "default": true,
+      "evidence": "content/captcha/recaptcha/processor.js:6"
+    },
+    {
+      "key": "config.solveHCaptcha",
+      "type": "boolean",
+      "label": "Solve hCaptcha",
+      "default": true,
+      "evidence": "content/captcha/hcaptcha/processor.js:23"
+    },
+    {
+      "key": "config.solveTurnstile",
+      "type": "boolean",
+      "label": "Solve Turnstile",
+      "default": true,
+      "evidence": "content/captcha/turnstile/processor.js:4"
+    },
+    {
+      "key": "config.solveAntiBot",
+      "type": "boolean",
+      "label": "Solve AntiBot",
+      "default": true,
+      "evidence": "content/captcha/antibot/processor.js:4"
+    },
+    {
+      "key": "config.solveUpside",
+      "type": "boolean",
+      "label": "Solve upside-down captcha",
+      "default": true,
+      "evidence": "content/captcha/upside/processor.js:4"
+    },
+    {
+      "key": "config.solveIconCaptcha",
+      "type": "boolean",
+      "label": "Solve IconCaptcha",
+      "default": true,
+      "evidence": "content/captcha/iconcaptcha/processor.js:4"
+    },
+    {
+      "key": "config.solveMcaptcha",
+      "type": "boolean",
+      "label": "Solve mCaptcha",
+      "default": true,
+      "evidence": "content/captcha/mcaptcha/processor.js:4"
+    },
+    {
+      "key": "config.solveNeCaptchav2",
+      "type": "boolean",
+      "label": "Solve NECaptcha v2",
+      "default": true,
+      "evidence": "content/captcha/necaptcha/processor.js:4"
+    },
+    {
+      "key": "config.solveAdslab",
+      "type": "boolean",
+      "label": "Solve AdsLab",
+      "default": true,
+      "evidence": "content/captcha/adslab/processor.js:15"
+    },
+    {
+      "key": "config.solveSlider",
+      "type": "boolean",
+      "label": "Solve slider",
+      "default": true,
+      "evidence": "content/captcha/slider/processor.js:8"
+    },
+    {
+      "key": "config.solveShortlink",
+      "type": "boolean",
+      "label": "Skip shortlinks",
+      "default": true,
+      "evidence": "service_worker.js:31"
+    },
+    {
+      "key": "config.shortlinkHosts",
+      "type": "string",
+      "label": "Extra shortlink hosts",
+      "default": "",
+      "evidence": "service_worker.js:30"
+    },
+    {
+      "key": "config.shortlinkRedirectDelay",
+      "type": "number",
+      "label": "Shortlink redirect delay (s)",
+      "default": 60,
+      "evidence": "content/shortlink.js:241"
+    },
+    {
+      "key": "config.blackListUrls",
+      "type": "string",
+      "label": "Excluded URLs",
+      "default": "b.stripecdn.com",
+      "evidence": "content/script.js:121"
+    },
+    {
+      "key": "config.hcaptchaEnterpriseDomains",
+      "type": "string",
+      "label": "hCaptcha Enterprise domains",
+      "default": "discord.com,steampowered.com,riotgames.com,elevenlabs.io,fazenda.gov.br,api.stripe.com",
+      "evidence": "content/script.js:198"
+    },
+    {
+      "key": "config.proxy",
+      "type": "string",
+      "label": "Proxy (type://user:pass@host:port)",
+      "default": "",
+      "secret": true,
+      "evidence": "content/script.js:517"
+    },
+    {
+      "key": "config.windowConfigName",
+      "type": "string",
+      "label": "Page config object name",
+      "default": "TertuyulConfig",
+      "evidence": "content/script.js:52"
+    }
+  ],
+  "note": "All values live in the stored object 'config' (merge, do not replace; it normally also carries configVersion 18), most solving also needs config.email, which login fills from the account, and array settings (siteRules, siteScriptRules, normalSources) are omitted.",
+  "warning": "It asks for the debugger and userScripts permissions, which give it very broad control of the browser."
+}

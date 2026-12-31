@@ -1,0 +1,16 @@
+{
+  "id": "hyper-captcha-solver",
+  "area": "local",
+  "fields": [
+    {
+      "key": "tcKey",
+      "type": "string",
+      "label": "2Captcha API key (hCaptcha only)",
+      "default": null,
+      "secret": true,
+      "evidence": "extension/content.js:204"
+    }
+  ],
+  "note": "The popup's inline script is likely blocked by the Manifest V3 CSP, so presetting tcKey may be the only way to set it; the solve counters are not settings.",
+  "warning": "It loads code from a public CDN (jsdelivr) while running."
+}
