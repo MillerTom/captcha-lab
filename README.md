@@ -43,3 +43,5 @@ Some builds download packages or binaries at build time, so a pinned commit does
 ## Adding an entry
 
 Add it to `catalog.json` with a full commit SHA, then run `npm test`. A target's `dir` is the folder holding `manifest.json`; with `build`, the commands run in a container at the source root first.
+
+Safari: `install --run` uses `scripts/safari-allow-unsigned.applescript` to allow unsigned extensions and tick the new one. It needs Accessibility access and an English Safari. Safari may ask for your password; the script never reads it. The setting resets when Safari quits.

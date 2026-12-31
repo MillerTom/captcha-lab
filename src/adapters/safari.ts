@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Adapter, Entry, Paths, Step } from '../types.ts';
 import { removeSteps } from './chromium.ts';
 
@@ -16,9 +17,16 @@ const NOT_ISOLATED: Step = {
   manual: 'Safari cannot be given a separate profile directory by this tool. The extension is added to your own Safari and is not isolated from your browsing data. Only continue if you accept that; Safari\'s own Profiles setting can limit which profile has the extension enabled.',
 };
 
+const SCRIPT = fileURLToPath(new URL('../../scripts/safari-allow-unsigned.applescript', import.meta.url));
+
+const allow = (e: Entry): Step => ({
+  description: 'Allow unsigned extensions and enable this one (enter your password if Safari asks; needs Accessibility access)',
+  command: { file: '/usr/bin/osascript', args: [SCRIPT, e.id] },
+});
+
 const ENABLE: Step = {
-  description: 'Allow and enable the extension in Safari',
-  manual: 'In Safari > Settings > Advanced, turn on "Show features for web developers". In Settings > Developer, check "Allow unsigned extensions" (Safari resets this every time it quits). Then in Settings > Extensions, enable the extension.',
+  description: 'Check the extension is enabled',
+  manual: 'In Safari > Settings > Extensions, tick the extension. If the step above failed, first turn on "Allow unsigned extensions" under Settings > Developer.',
 };
 
 export const safari: Adapter = {
@@ -60,6 +68,7 @@ export const safari: Adapter = {
         },
       },
       { description: 'Register the extension by opening its app', command: { file: '/usr/bin/open', args: [appPath(e, p)] } },
+      allow(e),
       ENABLE,
     ];
   },
@@ -68,6 +77,7 @@ export const safari: Adapter = {
       NOT_ISOLATED,
       { description: 'Open the containing app', command: { file: '/usr/bin/open', args: [appPath(e, p)] } },
       { description: 'Open Safari', command: { file: '/usr/bin/open', args: ['-a', 'Safari'] } },
+      allow(e),
       ENABLE,
     ];
   },
