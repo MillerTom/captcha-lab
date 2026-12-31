@@ -1,5 +1,7 @@
 # captcha-lab
 
+**Status: early.** Chrome loading is tested. Firefox and Chromium are not yet verified. No entry is confirmed to solve a CAPTCHA.
+
 Installs open-source CAPTCHA-solver browser extensions into isolated browser profiles on macOS.
 
 Use it only on sites you own or are permitted to test, and for accessibility needs you have. Solving CAPTCHAs can break a site's terms of service.
@@ -53,3 +55,11 @@ Smoke test (no-build Chrome targets, headless, throwaway profiles): `node src/sm
 Update review: `node src/updates.ts` lists upstream commits newer than the pins and any added permissions. Read the diff before changing a pin; unchanged permissions do not mean the code is safe.
 
 Browser tests (WebdriverIO, separate package): `cd e2e && npm ci --ignore-scripts && E2E_BROWSER=chrome npm test`. `E2E_EXTENSION=<built folder>` also installs that extension. Verified in Chrome only; chromium and firefox download a browser on first run; Safari is skipped.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [docs/architecture.md](docs/architecture.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT for this tool. Catalogued extensions keep their own licenses and are not included here.

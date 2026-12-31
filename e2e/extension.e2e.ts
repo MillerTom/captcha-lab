@@ -15,7 +15,12 @@ const capabilities: Record<string, WebdriverIO.Capabilities> = {
     browserName: 'chrome',
     'goog:chromeOptions': { binary: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: chromeFlags },
   },
-  chromium: { browserName: 'chrome', browserVersion: 'stable', 'goog:chromeOptions': { args: chromeFlags } },
+  // E2E_CHROMIUM_BINARY uses an already downloaded Chrome for Testing instead of fetching one.
+  chromium: {
+    browserName: 'chrome',
+    ...(process.env.E2E_CHROMIUM_BINARY ? {} : { browserVersion: 'stable' }),
+    'goog:chromeOptions': { args: chromeFlags, ...(process.env.E2E_CHROMIUM_BINARY ? { binary: process.env.E2E_CHROMIUM_BINARY } : {}) },
+  },
   firefox: { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless'] } },
 };
 const skip = target === 'safari'
@@ -32,7 +37,7 @@ describe(`extension loading in ${target}`, { skip }, () => {
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
     url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
     browser = await remote({ logLevel: 'error', capabilities: capabilities[target]! });
-  });
+  }, { timeout: 480_000 }); // a first run downloads a browser; fail rather than hang if that stalls
   after(async () => {
     await browser?.deleteSession();
     server.close();
