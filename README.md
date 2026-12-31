@@ -90,6 +90,7 @@ Loading and stored options are tested. **Whether an extension solves a CAPTCHA i
 
 - `test`: unit tests, then browser tests in Chromium and Firefox, on pushes to main and pull requests.
 - `release`: pushing a `v*` tag runs the tests and publishes a GitHub release.
+- `safari`: manual; loads the no-build extensions into real Safari on a GitHub Mac. Loading only, not behaviour on pages.
 - `upstream updates`: weekly report of new upstream commits; it never changes pins.
 
 Safari check: `node e2e/safari-check.mjs --build`, tick the test extension in Safari, then `node e2e/safari-check.mjs`.
