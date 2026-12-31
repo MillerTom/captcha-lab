@@ -90,6 +90,12 @@ export function adapt(dir: string, id: string, browser: Browser, area: Area = 'n
     manifest.browser_specific_settings.gecko.id ??= `${id}@captcha-lab.local`;
   }
 
+  // Safari lists a missing description as an error on the extension.
+  if (browser === 'safari' && !manifest.description) {
+    manifest.description = manifest.name ?? id;
+    changes.push('added the missing description');
+  }
+
   if (area !== 'none' && Object.keys(values).length) {
     if (area === 'localStorage') {
       writeFileSync(join(dir, 'captcha-lab-seed.js'), seedScript(area, values));

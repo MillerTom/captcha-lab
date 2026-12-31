@@ -1,6 +1,7 @@
 {
   "manifest_version": 3,
   "name": "captcha-lab fixture",
+  "description": "Harmless test extension: marks the local demo page to show it ran.",
   "version": "1.0",
   "content_scripts": [{ "matches": ["http://127.0.0.1/*"], "js": ["content.js"] }],
   "browser_specific_settings": { "gecko": { "id": "fixture@captcha-lab.local" } }
