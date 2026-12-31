@@ -86,6 +86,9 @@ describe(`catalog extensions in ${browserName}`, () => {
         return at !== value;
       }).map(([key]) => key);
 
+      // Some extensions open their own page when installed, which can stall navigation in the first tab.
+      const { handle } = await browser.createWindow('tab');
+      await browser.switchToWindow(handle);
       // The preset is written a few seconds after the first run, so read until it arrives.
       await browser.waitUntil(async () => {
         if (target === 'firefox') {

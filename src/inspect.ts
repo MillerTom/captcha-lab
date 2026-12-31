@@ -1,5 +1,5 @@
 // Static report on an untrusted extension folder. Reads files; runs nothing and follows no symlink out of it.
-import { closeSync, lstatSync, openSync, readdirSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs';
+import { closeSync, lstatSync, openSync, readdirSync, readFileSync, readSync, realpathSync, fstatSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 export interface Binary { path: string; kind: string; size: number }
@@ -52,10 +52,18 @@ export function readManifest(dir: string): Record<string, unknown> | null {
   if (!lstatSync(path, { throwIfNoEntry: false })) return null;
   const real = realpathSync(path);
   if (!real.startsWith(root + sep)) throw new Error('manifest.json is a symlink that leaves the extension folder');
-  const info = statSync(real);
-  if (!info.isFile()) throw new Error('manifest.json is not a regular file');
-  if (info.size > MAX_MANIFEST) throw new Error('manifest.json is implausibly large');
-  const parsed: unknown = JSON.parse(stripComments(readFileSync(real, 'utf8').replace(/^\uFEFF/, '')));
+  // Checked and read through one handle, so the file cannot be swapped in between.
+  const fd = openSync(real, 'r');
+  let text: string;
+  try {
+    const info = fstatSync(fd);
+    if (!info.isFile()) throw new Error('manifest.json is not a regular file');
+    if (info.size > MAX_MANIFEST) throw new Error('manifest.json is implausibly large');
+    text = readFileSync(fd, 'utf8');
+  } finally {
+    closeSync(fd);
+  }
+  const parsed: unknown = JSON.parse(stripComments(text.replace(/^\uFEFF/, '')));
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error('manifest.json is not an object');
   return parsed as Record<string, unknown>;
 }

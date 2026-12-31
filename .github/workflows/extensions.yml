@@ -3,6 +3,10 @@ name: extensions
 # Runs third-party code, so: manual only, read-only token, no secrets, one throwaway runner per entry.
 on:
   workflow_dispatch:
+    inputs:
+      ids:
+        description: Catalog ids, comma separated; empty tests every entry that needs a build
+        required: false
 permissions:
   contents: read
 jobs:
@@ -16,7 +20,10 @@ jobs:
         with:
           persist-credentials: false
       - id: ids
-        run: echo "ids=$(jq -c '[.entries[] | select(.targets.chrome.build and .targets.chrome.support != "unsupported") | .id]' catalog.json)" >> "$GITHUB_OUTPUT"
+        env:
+          IDS: ${{ inputs.ids }}
+        run: |
+          echo "ids=$(jq -c --arg only "$IDS" '[.entries[] | select(.targets.chrome.build and .targets.chrome.support != "unsupported") | .id] | if $only == "" then . else map(select(. as $i | ($only | split(",")) | index($i))) end' catalog.json)" >> "$GITHUB_OUTPUT"
   build:
     needs: list
     runs-on: ubuntu-latest
