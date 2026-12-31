@@ -21,15 +21,19 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: node src/updates.ts | tee "$RUNNER_TEMP/report.txt"
-      # Keeps one open issue with the latest report whenever a pin is behind or a check failed.
-      - env:
+      - run: |
+          { echo '```'; node src/updates.ts; echo '```'; } | tee "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      # One open issue holds the latest report whenever a pin is behind or a check failed.
+      - id: existing
+        env:
           GH_TOKEN: ${{ github.token }}
-          TITLE: Upstream changes since the pinned commits
-        run: |
-          { echo '```'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } > "$RUNNER_TEMP/body.md"
-          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
-          grep -qE '/compare/|check failed' "$RUNNER_TEMP/report.txt" || exit 0
-          number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
-          if [ -n "$number" ]; then gh issue edit "$number" --body-file "$RUNNER_TEMP/body.md"
-          else gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"; fi
+        run: echo "number=$(gh issue list --state open --label catalog --search 'in:title "Upstream changes"' --json number --jq '.[0].number // empty')" >> "$GITHUB_OUTPUT"
+      - id: behind
+        run: grep -qE '/compare/|check failed' "$RUNNER_TEMP/report.md" && echo "yes=true" >> "$GITHUB_OUTPUT" || true
+      - if: steps.behind.outputs.yes == 'true'
+        uses: peter-evans/create-issue-from-file@5e825b443e5030d175b69ded68a4ad8c08df6a8d # v6.1.1
+        with:
+          title: Upstream changes since the pinned commits
+          content-filepath: ${{ runner.temp }}/report.md
+          issue-number: ${{ steps.existing.outputs.number }}
+          labels: catalog

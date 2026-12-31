@@ -50,11 +50,9 @@ Safari: `install --run` can turn on "Allow unsigned extensions" with `scripts/sa
 
 Chrome: `src/chrome-pipe.ts` loads the extension into regular Google Chrome over its debugging pipe, in a dedicated profile. The command stays in the foreground until you quit that Chrome, and the extension is loaded again on each launch.
 
-Smoke test (no-build Chrome targets, headless, throwaway profiles): `node src/smoke.ts`. Last results: docs/smoke-chrome.md.
+Browser tests: `cd e2e && npm ci --ignore-scripts && BROWSER=chrome npm test`. `EXTENSIONS=<id,id>` picks catalog entries and `CHECK_OPTIONS=1` also checks preset options.
 
 Update review: `node src/updates.ts` lists upstream commits newer than the pins and any added permissions. Read the diff before changing a pin; unchanged permissions do not mean the code is safe.
-
-Browser tests (WebdriverIO, separate package): `cd e2e && npm ci --ignore-scripts && E2E_BROWSER=chrome npm test`. `E2E_EXTENSION=<built folder>` also installs that extension. Chromium and Firefox download a browser on first run; Safari is skipped.
 
 ## Contributing
 
@@ -88,10 +86,17 @@ Loading and stored options are tested. **Whether an extension solves a CAPTCHA i
 
 ## CI/CD
 
-- `test`: unit tests (Linux and macOS) and a type check, then browser tests in Chrome, Chromium and Firefox, on pushes to main and pull requests.
-- `release`: pushing a `v*` tag runs the tests and publishes a GitHub release.
-- `build check`: manual; builds third-party extensions and loads them in Chrome, Chromium and Firefox. Nothing built is kept.
-- `safari`: manual; loads the no-build extensions into real Safari on a GitHub Mac. Loading only, not behaviour on pages.
-- `upstream updates`: weekly report of new upstream commits; it never changes pins.
+| What | Tool |
+|---|---|
+| Unit tests and coverage | Vitest |
+| Browser end-to-end (Chrome, Chromium, Firefox, Safari) | WebdriverIO test runner |
+| Graphical installer end-to-end | Playwright |
+| Lint and static analysis | Biome, TypeScript, shellcheck, actionlint, CodeQL, dependency review |
+| Releases | GitHub Actions: zip, `SHA256SUMS`, build provenance, generated notes |
 
-Safari check: `node e2e/safari-check.mjs --build`, tick the test extension in Safari, then `node e2e/safari-check.mjs`.
+`test` runs on every push and pull request. `extensions` (manual) builds each third-party entry and tests it.
+`safari` (manual) loads the no-build extensions into Safari on a GitHub Mac; Safari gives automation no way to grant
+site access, so nothing is checked on a page there. `upstream updates` runs weekly and keeps one issue open while
+pins are behind. To release, set the version in `package.json` and push a matching `v*` tag.
+
+Verify a download: `gh attestation verify captcha-lab-<version>.zip -R MillerTom/captcha-lab`.

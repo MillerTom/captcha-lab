@@ -7,15 +7,17 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test 'test/**/*.test.ts'",
-    "cli": "node src/cli.ts",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "lint": "biome lint src test e2e",
     "typecheck": "tsc",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=80 --test-coverage-functions=80 'test/**/*.test.ts'",
-    "lint": "biome lint src test scripts e2e"
+    "cli": "node src/cli.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@types/node": "^24.19.5",
-    "typescript": "^7.1.2"
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "^7.1.2",
+    "vitest": "5.1.2"
   }
 }

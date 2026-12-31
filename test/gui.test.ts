@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
-import { after, test } from 'node:test';
+import { afterAll, test } from 'vitest';
 import { checkValues } from '../src/engine.ts';
 import { start } from '../src/gui/server.ts';
 
 const seen: unknown[] = [];
 const { server, url, token } = await start(undefined, async (r, progress) => { seen.push(r); progress({ browser: 'chrome', id: 'x', ok: true, message: 'Built.' }); });
 const base = url.split('#')[0]!;
-after(() => server.close());
+afterAll(() => server.close());
 
 test('the API needs the token and the local Host header', async () => {
   assert.equal((await fetch(`${base}api/state`)).status, 403);

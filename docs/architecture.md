@@ -12,4 +12,5 @@
 | Per-browser plans | src/adapters/ |
 | Chrome loader | src/chrome-pipe.ts |
 | Command line | src/cli.ts |
-| Smoke test, update review | src/smoke.ts, src/updates.ts |
+| Extension tests (WebdriverIO) | e2e/specs |
+| Update review | src/updates.ts |
