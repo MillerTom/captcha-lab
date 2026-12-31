@@ -68,7 +68,7 @@
           "build": {
             "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
             "commands": [
-              "npm ci",
+              "npm install --no-audit --no-fund",
               "npm run build"
             ]
           }
@@ -79,7 +79,7 @@
           "build": {
             "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
             "commands": [
-              "npm ci",
+              "npm install --no-audit --no-fund",
               "npm run build"
             ]
           }
@@ -90,7 +90,7 @@
           "build": {
             "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
             "commands": [
-              "npm ci",
+              "npm install --no-audit --no-fund",
               "npm run build:firefox"
             ]
           }
@@ -101,13 +101,13 @@
           "build": {
             "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
             "commands": [
-              "npm ci",
+              "npm install --no-audit --no-fund",
               "npm run build"
             ]
           }
         }
       },
-      "notes": "Text and arithmetic image CAPTCHAs with a bundled ONNX model. Site access is optional and granted from the popup. Puzzle sliders use the debugger permission (Chrome only)."
+      "notes": "Text and arithmetic image CAPTCHAs with a bundled ONNX model. Site access is optional and granted from the popup. Puzzle sliders use the debugger permission (Chrome only). Uses npm install because the upstream lockfile is out of sync, so that build is not fully reproducible."
     },
     {
       "id": "deathbycaptcha-chrome",
