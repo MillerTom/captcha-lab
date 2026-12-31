@@ -1,5 +1,5 @@
 name: build check
-# Builds each catalog entry that needs a build, loads it into headless Chrome and Firefox, and
+# Builds each catalog entry that needs a build, loads it into headless Chrome, Chromium and Firefox, and
 # checks that preset options reach its storage.
 # Runs third-party code, so: manual only, read-only token, no secrets, one throwaway runner per entry.
 on:
@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         id: ${{ fromJSON(needs.list.outputs.ids) }}
-        browser: [chrome, firefox]
+        browser: [chrome, chromium, firefox]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,6 +39,10 @@ jobs:
       # The preinstalled Firefox is a snap, which cannot use profiles under /tmp.
       - if: matrix.browser == 'firefox'
         run: curl -sSL 'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64' | tar -xJ -C "$RUNNER_TEMP"
+      - if: matrix.browser == 'chromium'
+        run: |
+          curl -sSLo "$RUNNER_TEMP/cft.zip" https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chrome-linux64.zip
+          unzip -q "$RUNNER_TEMP/cft.zip" -d "$RUNNER_TEMP"
       - run: |
           status=0
           node src/smoke.ts --browser="$BROWSER" "$ENTRY" || status=1
@@ -48,4 +52,5 @@ jobs:
           ENTRY: ${{ matrix.id }}
           BROWSER: ${{ matrix.browser }}
           CAPTCHA_LAB_CHROME: /usr/bin/google-chrome
+          CAPTCHA_LAB_CHROMIUM: ${{ runner.temp }}/chrome-linux64/chrome
           CAPTCHA_LAB_FIREFOX: ${{ runner.temp }}/firefox/firefox
