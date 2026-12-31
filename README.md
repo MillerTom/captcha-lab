@@ -49,3 +49,7 @@ Safari: `install --run` uses `scripts/safari-allow-unsigned.applescript` to allo
 Chrome: `src/chrome-pipe.ts` loads the extension into regular Google Chrome over its debugging pipe, in a dedicated profile. The command stays in the foreground until you quit that Chrome, and the extension is loaded again on each launch.
 
 Smoke test (no-build Chrome targets, headless, throwaway profiles): `node src/smoke.ts`. Last results: docs/smoke-chrome.md.
+
+Update review: `node src/updates.ts` lists upstream commits newer than the pins and any added permissions. Read the diff before changing a pin; unchanged permissions do not mean the code is safe.
+
+Browser tests (WebdriverIO, separate package): `cd e2e && npm ci --ignore-scripts && E2E_BROWSER=chrome npm test`. `E2E_EXTENSION=<built folder>` also installs that extension. Verified in Chrome only; chromium and firefox download a browser on first run; Safari is skipped.

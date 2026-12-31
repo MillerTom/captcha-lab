@@ -1,0 +1,11 @@
+{
+  "name": "captcha-lab-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 extension.e2e.ts"
+  },
+  "devDependencies": {
+    "webdriverio": "^10.3.0"
+  }
+}
