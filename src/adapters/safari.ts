@@ -12,6 +12,14 @@ function appPath(e: Entry, p: Paths): string {
   return join(workDir(e, p), 'build', 'Build', 'Products', 'Debug', `${e.id}.app`);
 }
 
+/** With CAPTCHA_LAB_TEAM_ID set, sign with that team's Developer ID; otherwise sign locally. */
+function signing(): string[] {
+  const team = process.env.CAPTCHA_LAB_TEAM_ID;
+  return team
+    ? ['CODE_SIGN_STYLE=Manual', 'CODE_SIGN_IDENTITY=Developer ID Application', `DEVELOPMENT_TEAM=${team}`, 'ENABLE_HARDENED_RUNTIME=YES', 'OTHER_CODE_SIGN_FLAGS=--timestamp']
+    : ['CODE_SIGN_STYLE=Manual', 'CODE_SIGN_IDENTITY=-', 'DEVELOPMENT_TEAM='];
+}
+
 const NOT_ISOLATED: Step = {
   description: 'Safari is not isolated',
   manual: 'Safari cannot be given a separate profile directory by this tool. The extension is added to your own Safari and is not isolated from your browsing data. Only continue if you accept that; Safari\'s own Profiles setting can limit which profile has the extension enabled.',
@@ -62,7 +70,7 @@ export const safari: Adapter = {
             '-scheme', e.id,
             '-configuration', 'Debug',
             '-derivedDataPath', join(dir, 'build'),
-            'CODE_SIGN_STYLE=Manual', 'CODE_SIGN_IDENTITY=-', 'DEVELOPMENT_TEAM=',
+            ...signing(),
             'build',
           ],
         },
