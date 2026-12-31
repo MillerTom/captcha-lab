@@ -40,11 +40,23 @@ export function checkValues(options: Options, raw: Record<string, unknown>): Val
   return values;
 }
 
+/** What this Mac can do without installing anything else. Checked by file, so nothing pops up. */
+export function tools() {
+  const has = (...paths: string[]) => paths.some((path) => existsSync(path));
+  const onPath = (name: string) => (process.env.PATH ?? '').split(':').some((dir) => dir && existsSync(join(dir, name)));
+  return {
+    builder: onPath('podman') || has('/run/current-system/sw/bin/podman'),
+    xcode: has('/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild'),
+  };
+}
+
 export function state() {
   return {
+    tools: tools(),
     browsers: BROWSERS.map((id) => ({ id, name: NAMES[id], found: binaryFor(id) !== null })),
     extensions: loadCatalog().entries.map((e) => ({
       id: e.id, repo: e.repo, license: e.license, solving: e.solving, notes: e.notes ?? '',
+      needsBuild: Object.values(e.targets).some((t) => t.build),
       support: Object.fromEntries(BROWSERS.map((b) => [b, e.targets[b]?.support ?? 'unsupported'])),
       options: optionsFor(e.id),
     })).filter((e) => Object.values(e.support).some((s) => s !== 'unsupported')),

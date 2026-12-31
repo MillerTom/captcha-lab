@@ -52,7 +52,9 @@ function render() {
     const fits = picked.filter((b) => e.support[b] !== 'unsupported');
     row.querySelector('.meta').textContent = `${e.solving} · license ${e.license} · ` +
       (picked.length ? picked.map((b) => `${b}: ${e.support[b]}`).join(', ') : 'pick a browser above');
-    row.querySelector('input').disabled = picked.length > 0 && fits.length === 0;
+    const box = row.querySelector('input');
+    box.disabled = box.unavailable || (picked.length > 0 && fits.length === 0);
+    if (box.unavailable) row.querySelector('.meta').textContent += ' · needs a build tool (podman) that is not on this Mac';
   }
 }
 
@@ -60,13 +62,21 @@ async function load() {
   const res = await api('/api/state');
   if (!res.ok) { document.body.replaceChildren('Open this page with the address the installer printed.'); return; }
   data = await res.json();
+  // Quiet by default: every preselected browser installs without a password or system prompt.
+  // Safari is left for the person to choose, with what it will ask stated up front.
   for (const b of data.browsers) {
-    const box = el('input', { type: 'checkbox', disabled: !b.found && b.id !== 'safari' });
+    const noXcode = b.id === 'safari' && !data.tools.xcode;
+    const quiet = b.found && b.id !== 'safari';
+    const box = el('input', { type: 'checkbox', disabled: !b.found || noXcode, checked: quiet });
+    const why = !b.found ? ' (not installed)' : noXcode ? ' (needs Apple\'s Xcode app)'
+      : b.id === 'safari' ? ' (asks for your Mac password, and you switch each extension on yourself)' : ' (no password needed)';
     box.dataset.browser = b.id; box.addEventListener('change', render);
-    document.getElementById('browsers').append(el('label', { className: 'row', style: 'display:block' }, box, ` ${b.name}${b.found ? '' : ' (not installed)'}`));
+    document.getElementById('browsers').append(el('label', { className: 'row', style: 'display:block' }, box, ` ${b.name}`, el('span', { className: 'note', textContent: why })));
   }
   for (const e of data.extensions) {
+    const unavailable = e.needsBuild && !data.tools.builder;
     const box = el('input', { type: 'checkbox' });
+    box.unavailable = unavailable;
     const options = el('div', { className: 'options', hidden: true });
     for (const f of e.options.fields) options.append(el('span', { textContent: f.label }), field(f));
     if (!e.options.fields.length) options.append(el('span', { className: 'note', textContent: e.options.note || 'No options.' }));

@@ -71,7 +71,8 @@ sh scripts/make-installer-app.sh   # once; creates ~/Applications/CAPTCHA Lab/CA
 node src/gui/server.ts             # or run it from a terminal
 ```
 
-Pick browsers, pick extensions, set their options, press Install.
+Pick browsers, pick extensions, set their options, press Install. Browsers that need no password are preselected;
+Safari is not. See [docs/distribution.md](docs/distribution.md) for what a release for everyday users still needs.
 
 | Browser | What Install does | What you do |
 |---|---|---|
