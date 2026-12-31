@@ -31,7 +31,8 @@ const run = process.env.EXTENSIONS?.split(',').includes(ID) && browserName !== '
   });
   after(() => { server.close(); server.closeAllConnections(); });
 
-  it('reads both sample images', async () => {
+  it('reads both sample images', async function () {
+    this.timeout(25 * 60_000); // includes the build
     source = await fetchSource(entry, paths);
     const dir = await buildTarget(entry, browserName as Browser, paths);
     const file = join(dir, 'manifest.json');
