@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { getAdapter } from '../src/adapters/index.ts';
 import { makePaths } from '../src/paths.ts';
 import { BROWSERS, type Entry, type Step } from '../src/types.ts';

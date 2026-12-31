@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { after, test } from 'node:test';
+import { afterAll, test } from 'vitest';
 import { main, type Deps } from '../src/cli.ts';
 import { makePaths } from '../src/paths.ts';
 import type { Adapter, Catalog, Command, Step } from '../src/types.ts';
 
 const tmp = mkdtempSync(join(tmpdir(), 'cl-cli-'));
-after(() => rmSync(tmp, { recursive: true, force: true }));
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 const paths = makePaths(tmp);
 const catalog: Catalog = {
   version: 1,

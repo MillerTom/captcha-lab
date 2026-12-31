@@ -3,12 +3,27 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test --test-concurrency=1 --test-force-exit extension.e2e.ts"
-  },
-  "devDependencies": {
-    "webdriverio": "^10.3.0"
+    "test": "wdio run wdio.conf.ts",
+    "test:installer": "playwright test",
+    "typecheck": "tsc"
   },
   "overrides": {
     "minimatch": "^11.0.8"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.19.5",
+    "@wdio/cli": "^10.3.0",
+    "@wdio/globals": "^10.3.0",
+    "@wdio/junit-reporter": "^10.3.0",
+    "@wdio/local-runner": "^10.3.0",
+    "@wdio/mocha-framework": "^10.3.0",
+    "@wdio/spec-reporter": "^10.3.0",
+    "@wdio/types": "^10.3.0",
+    "expect-webdriverio": "^8.1.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "webdriverio": "^10.3.0"
   }
 }

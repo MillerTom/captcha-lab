@@ -24,7 +24,18 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: npm test
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run coverage
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-${{ matrix.os }}
+          path: |
+            reports
+            coverage
+          if-no-files-found: ignore
+          retention-days: 14
   typecheck:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -37,8 +48,24 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
+      - run: npm ci --ignore-scripts && npm run typecheck
+        working-directory: e2e
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: shellcheck scripts/*.sh "Install CAPTCHA Lab.command"
+      - uses: docker://rhysd/actionlint:1.7.12
   browser:
-    needs: [unit, typecheck]
+    needs: [unit, typecheck, lint]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -52,9 +79,60 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      # Lets Chrome keep its sandbox on this disposable runner.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm ci --ignore-scripts
         working-directory: e2e
       - run: npm test
         working-directory: e2e
         env:
-          E2E_BROWSER: ${{ matrix.browser }}
+          BROWSER: ${{ matrix.browser }}
+          EXTENSIONS: captcha-solver-ex,capguru
+          CHECK_OPTIONS: '1'
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-${{ matrix.browser }}
+          path: |
+            reports
+            coverage
+          if-no-files-found: ignore
+          retention-days: 14
+  # Packages the release, installs from it through the real installer page, then loads what it installed.
+  installer:
+    needs: [unit, typecheck, lint]
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: |
+          git archive --format=zip --prefix=captcha-lab/ -o "$RUNNER_TEMP/release.zip" HEAD
+          unzip -q "$RUNNER_TEMP/release.zip" -d "$RUNNER_TEMP"
+      - run: sh scripts/make-installer-app.sh && test -d "$HOME/Applications/CAPTCHA Lab/CAPTCHA Lab Installer.app"
+        working-directory: ${{ runner.temp }}/captcha-lab
+      - run: npm ci --ignore-scripts && npx playwright install chromium
+        working-directory: e2e
+      - run: npm run test:installer
+        working-directory: e2e
+        env:
+          RELEASE_DIR: ${{ runner.temp }}/captcha-lab
+      - run: |
+          for browser in chrome firefox; do BROWSER=$browser npm test; done
+        working-directory: e2e
+        env:
+          PREINSTALLED: '1'
+          EXTENSIONS: captcha-solver-ex,capguru
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer
+          path: |
+            reports
+            coverage
+          if-no-files-found: ignore
+          retention-days: 14

@@ -3,13 +3,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { after, test } from 'node:test';
+import { afterAll, test } from 'vitest';
 import { fetchSource } from '../src/fetch.ts';
 import { makePaths } from '../src/paths.ts';
 import type { Entry } from '../src/types.ts';
 
 const tmp = mkdtempSync(join(tmpdir(), 'cl-fetch-'));
-after(() => rmSync(tmp, { recursive: true, force: true }));
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 const origin = join(tmp, 'origin');
 const git = (...args: string[]) =>

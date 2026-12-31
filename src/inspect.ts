@@ -79,7 +79,7 @@ function scan(root: string): Pick<Report, 'binaries' | 'symlinks' | 'truncated'>
   const pending = [root];
   let entries = 0;
   let dir: string | undefined;
-  while ((dir = pending.pop()) !== undefined) {
+  for (dir = pending.pop(); dir !== undefined; dir = pending.pop()) {
     for (const item of readdirSync(dir, { withFileTypes: true })) {
       if (item.name === '.git') continue;
       if (++entries > MAX_ENTRIES) return { binaries, symlinks, truncated: true };

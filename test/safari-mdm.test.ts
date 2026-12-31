@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 import { declaration } from '../src/safari-mdm.ts';
 
 test('the declaration names each extension with its team and only the given domains', () => {

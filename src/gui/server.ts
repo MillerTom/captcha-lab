@@ -26,7 +26,10 @@ export function start(token = randomBytes(24).toString('hex'), run = install) {
       if (req.method === 'POST' && req.url === '/api/install') {
         if (busy) return reply(409, 'text/plain', 'an install is already running');
         let body = '';
-        for await (const chunk of req) if ((body += chunk).length > 100_000) return reply(413, 'text/plain', 'too large');
+        for await (const chunk of req) {
+          body += chunk;
+          if (body.length > 100_000) return reply(413, 'text/plain', 'too large');
+        }
         busy = true;
         res.writeHead(200, { 'content-type': 'application/x-ndjson' });
         try {

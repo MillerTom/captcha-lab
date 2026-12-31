@@ -5,10 +5,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: upstream-updates
 jobs:
   report:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -17,4 +22,18 @@ jobs:
         with:
           node-version: 24
       - run: |
-          { echo '## Upstream changes since the pinned commits'; echo '```'; node src/updates.ts; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo '```'; node src/updates.ts; echo '```'; } | tee "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      # One open issue holds the latest report whenever a pin is behind or a check failed.
+      - id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "number=$(gh issue list --state open --label catalog --search 'in:title "Upstream changes"' --json number --jq '.[0].number // empty')" >> "$GITHUB_OUTPUT"
+      - id: behind
+        run: grep -qE '/compare/|check failed' "$RUNNER_TEMP/report.md" && echo "yes=true" >> "$GITHUB_OUTPUT" || true
+      - if: steps.behind.outputs.yes == 'true'
+        uses: peter-evans/create-issue-from-file@5e825b443e5030d175b69ded68a4ad8c08df6a8d # v6.1.1
+        with:
+          title: Upstream changes since the pinned commits
+          content-filepath: ${{ runner.temp }}/report.md
+          issue-number: ${{ steps.existing.outputs.number }}
+          labels: catalog
