@@ -37,7 +37,7 @@ async function readStorage(dir: string, area: string, profile: string): Promise<
     : `new Promise((done) => chrome.storage.${area}.get(null, (v) => done(JSON.stringify(v))))`;
   const chromeFamily = !firefoxFamily;
   const child = chromeFamily
-    ? spawn(binary!, [`--user-data-dir=${profile}`, '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', '--headless=new', '--no-first-run', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] })
+    ? spawn(binary!, [`--user-data-dir=${profile}`, '--remote-debugging-pipe', '--enable-unsafe-extension-debugging', '--headless=new', '--no-first-run', '--use-mock-keychain', '--password-store=basic', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] })
     : spawn(binary!, ['--headless', '--no-remote', '--profile', profile, '--remote-debugging-port', '0'], { stdio: ['ignore', 'pipe', 'pipe'] });
   const kill = setTimeout(() => child.kill('SIGKILL'), 60_000);
   try {

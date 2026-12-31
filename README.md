@@ -79,7 +79,7 @@ Pick browsers, pick extensions, set their options, press Install.
 | Firefox, Iztok | Same; the extensions are temporary add-ons loaded at each start | Open that app |
 | Safari | Builds and registers each extension | Turn on "Allow unsigned extensions", tick each one, grant site access |
 
-The launcher apps use their own browser profile. Safari has no separate profile here. Safari blocks software from
+The launcher apps use their own browser profile. The Chromium one skips the macOS Keychain, so do not save passwords in it. Safari has no separate profile here. Safari blocks software from
 ticking extensions, and it forgets "Allow unsigned extensions" whenever it quits. Preset options are written into the
 built copy; in Safari they apply once the extension is on. API keys end up in that copy under `~/.captcha-lab`.
 

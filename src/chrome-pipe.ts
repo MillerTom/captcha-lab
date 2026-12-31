@@ -8,7 +8,11 @@ const CHROME = process.env.CAPTCHA_LAB_CHROME || '/Applications/Google Chrome.ap
 const { values } = parseArgs({ options: { extension: { type: 'string', multiple: true }, profile: { type: 'string' }, check: { type: 'boolean', default: false } } });
 if (!values.extension?.length || !values.profile) throw new Error('usage: chrome-pipe.ts --extension <dir> --profile <dir> [--check]');
 
+// Chromium and Chrome for Testing would otherwise ask for the login Keychain. The mock one means
+// anything saved in this lab profile is not really encrypted. Google Chrome keeps using the real one.
+const keychain = /Chromium|for Testing|chrome-linux/.test(CHROME) ? ['--use-mock-keychain', '--password-store=basic'] : [];
 const chrome = spawn(CHROME, [
+  ...keychain,
   `--user-data-dir=${values.profile}`, '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
   '--no-first-run', '--no-default-browser-check', ...(values.check ? ['--headless=new'] : []), 'about:blank',
 ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
