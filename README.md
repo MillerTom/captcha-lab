@@ -1,0 +1,45 @@
+# captcha-lab
+
+Installs open-source CAPTCHA-solver browser extensions into isolated browser profiles on macOS.
+
+Use it only on sites you own or are permitted to test, and for accessibility needs you have. Solving CAPTCHAs can break a site's terms of service.
+
+## Requirements
+
+- Node 24 or later. No `npm install`.
+- git.
+- podman, with its machine running, for entries that need a build. Upstream build code runs only in a container, which does have network access.
+- The target browser. Firefox also needs `web-ext`; Safari needs Xcode.
+
+## Use
+
+    node src/cli.ts list
+    node src/cli.ts fetch buster
+    node src/cli.ts build buster --browser chromium
+    node src/cli.ts inspect buster --browser chromium
+    node src/cli.ts install buster --browser chromium          # prints the steps
+    node src/cli.ts install buster --browser chromium --run    # runs the command steps
+    node src/cli.ts launch buster --browser chromium --run
+    node src/cli.ts remove buster --browser chromium --run
+
+State lives in `~/.captcha-lab` (override with `CAPTCHA_LAB_HOME`). `remove` leaves the fetched source in `sources/`.
+
+Safari cannot be isolated: the extension goes into your own Safari.
+
+## What "support" means
+
+No entry has been built or run by this project yet.
+
+- `untested`: nothing obvious rules it out.
+- `needs-port`: the extension as published uses something that browser lacks.
+- `unsupported`: it cannot work there without being redesigned, and the tool refuses to build it.
+
+## Trust
+
+The extensions are third-party code. Each is pinned to one commit, but a pin is not a review. Some ask for access to all sites, carry prebuilt binaries or models, or send page content to a paid service. Read the `inspect` report before installing, and do not log in to anything personal in these profiles. `inspect` reads the manifest and file list only; it does not audit code.
+
+Some builds download packages or binaries at build time, so a pinned commit does not make a build reproducible.
+
+## Adding an entry
+
+Add it to `catalog.json` with a full commit SHA, then run `npm test`. A target's `dir` is the folder holding `manifest.json`; with `build`, the commands run in a container at the source root first.

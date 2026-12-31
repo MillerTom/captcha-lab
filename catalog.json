@@ -1,0 +1,1059 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "buster",
+      "repo": "dessant/buster",
+      "commit": "b445e435f2c9c95d7c8c680d647c97a2dde8aa05",
+      "license": "GPL-3.0-only",
+      "solving": "speech-service",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24.22.3-bookworm@sha256:2f6533894e81c654764273b03a065aa3265fa50db292ba8348b6c4bb77233e98",
+            "commands": [
+              "npm ci",
+              "npm run build:prod:chrome"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24.22.3-bookworm@sha256:2f6533894e81c654764273b03a065aa3265fa50db292ba8348b6c4bb77233e98",
+            "commands": [
+              "npm ci",
+              "npm run build:prod:chrome"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "dist/firefox",
+          "build": {
+            "image": "docker.io/library/node:24.22.3-bookworm@sha256:2f6533894e81c654764273b03a065aa3265fa50db292ba8348b6c4bb77233e98",
+            "commands": [
+              "npm ci",
+              "npm run build:prod:firefox"
+            ]
+          }
+        },
+        "safari": {
+          "support": "needs-port",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24.22.3-bookworm@sha256:2f6533894e81c654764273b03a065aa3265fa50db292ba8348b6c4bb77233e98",
+            "commands": [
+              "npm ci",
+              "npm run build:prod:chrome"
+            ]
+          }
+        }
+      },
+      "notes": "reCAPTCHA audio challenges. Offers remote speech services (Wit.ai, Google, IBM, Microsoft) and on-device models (Whisper, Gemini Nano). The gulpfile refuses arm64, so the build image is pinned to linux/amd64 and needs emulation on Apple silicon. A self-built copy has no secrets.txt (upstream CI secrets). An optional native client app (dessant/buster-client) is not installed. Upstream has no Safari target; see buster-janoschp."
+    },
+    {
+      "id": "local-captcha-solver",
+      "repo": "hongshuo-wang/local-captcha-solver",
+      "commit": "d60ea8ba365047c2bc10a0b891d10b20ea5cdc21",
+      "license": "AGPL-3.0",
+      "solving": "local",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": ".output/chrome-mv3",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": ".output/chrome-mv3",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": ".output/firefox-mv3",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build:firefox"
+            ]
+          }
+        },
+        "safari": {
+          "support": "needs-port",
+          "dir": ".output/chrome-mv3",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        }
+      },
+      "notes": "Text and arithmetic image CAPTCHAs with a bundled ONNX model. Site access is optional and granted from the popup. Puzzle sliders use the debugger permission (Chrome only)."
+    },
+    {
+      "id": "deathbycaptcha-chrome",
+      "repo": "deathbycaptcha/deathbycaptcha-chrome-extension",
+      "commit": "904137fad7ad095088897697de47d5d414fd8bf8",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "."
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "."
+        }
+      },
+      "notes": "Plain files, no build. Needs a Death By Captcha account. For Firefox use deathbycaptcha-firefox."
+    },
+    {
+      "id": "deathbycaptcha-firefox",
+      "repo": "deathbycaptcha/deathbycaptcha-firefox-extension",
+      "commit": "53d9784076dd8a4c1c1f08fd3c126051d7b4bfa1",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "needs-port",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "needs-port",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "."
+        }
+      },
+      "notes": "Manifest V2 Firefox build, no build step. Needs a Death By Captcha account."
+    },
+    {
+      "id": "hellproxy",
+      "repo": "vrushal09/hellProxy-captcha-solver",
+      "commit": "f14557983003c86ff7b27eee6e927f33de95fa06",
+      "license": "MIT",
+      "solving": "local",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "extension"
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "extension"
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "extension"
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "extension"
+        }
+      },
+      "notes": "reCAPTCHA v2, hCaptcha and Turnstile with bundled ONNX models; the manifest also lists github.com and cargo-tracking hosts."
+    },
+    {
+      "id": "bk4ice-captcha-solver",
+      "repo": "bk4ice/captcha-solver",
+      "commit": "3f4240ae6c18093525c202c8048e3a8828183ab6",
+      "license": "MIT",
+      "solving": "local",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
+              "corepack pnpm install --frozen-lockfile",
+              "corepack pnpm build"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
+              "corepack pnpm install --frozen-lockfile",
+              "corepack pnpm build"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "unsupported",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
+              "corepack pnpm install --frozen-lockfile",
+              "corepack pnpm build"
+            ]
+          }
+        },
+        "safari": {
+          "support": "unsupported",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0",
+              "corepack pnpm install --frozen-lockfile",
+              "corepack pnpm build"
+            ]
+          }
+        }
+      },
+      "notes": "Local OCR for image CAPTCHAs (model downloaded on first use); image grids need your own vision API key. Uses the debugger and offscreen APIs."
+    },
+    {
+      "id": "captcha-solver-ex",
+      "repo": "hamzabellouch/captcha-solver-ex",
+      "commit": "a3b458bde46c5286c83b556bbb3f47dec0a2f6f9",
+      "license": "Apache-2.0",
+      "solving": "local",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "chromium"
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "chromium"
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "firefox"
+        },
+        "safari": {
+          "support": "needs-port",
+          "dir": "chromium"
+        }
+      },
+      "notes": "reCAPTCHA audio with a bundled Whisper model. Prebuilt, no build step."
+    },
+    {
+      "id": "lets-solve-captcha",
+      "repo": "MasterKN48/Let-s-Solve-Captcha",
+      "commit": "e9fcbe3cc85069d3eeef01e25433f4639e2da118",
+      "license": "GPL-3.0",
+      "solving": "local",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/oven/bun:1@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8",
+            "commands": [
+              "bun install --frozen-lockfile",
+              "bun run build"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/oven/bun:1@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8",
+            "commands": [
+              "bun install --frozen-lockfile",
+              "bun run build"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/oven/bun:1@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8",
+            "commands": [
+              "bun install --frozen-lockfile",
+              "bun run build"
+            ]
+          }
+        },
+        "safari": {
+          "support": "needs-port",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/oven/bun:1@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8",
+            "commands": [
+              "bun install --frozen-lockfile",
+              "bun run build"
+            ]
+          }
+        }
+      },
+      "notes": "reCAPTCHA audio with Whisper (downloaded on first use). Built with bun as its README says; package-lock.json is stale, so npm is not used."
+    },
+    {
+      "id": "turnstile-solver",
+      "repo": "0x204/Cloudflare-Turnstile-Solver-Extension",
+      "commit": "316be23ebf566888e8d6894b97e60a6754172b7b",
+      "license": "MIT",
+      "solving": "other",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "extension"
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "extension"
+        },
+        "firefox": {
+          "support": "unsupported",
+          "dir": "extension"
+        },
+        "safari": {
+          "support": "unsupported",
+          "dir": "extension"
+        }
+      },
+      "notes": "Clicks Turnstile checkboxes through chrome.debugger. No solving service or model."
+    },
+    {
+      "id": "capguru",
+      "repo": "capguru-dev/ai-captcha-solver-extension",
+      "commit": "28f484338806444a046fc34bd27d7cd73b4c11a9",
+      "license": "MIT",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "chrome"
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "chrome"
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "firefox"
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "chrome"
+        }
+      },
+      "notes": "Needs a Cap.guru API key. Prebuilt folders, no build step."
+    },
+    {
+      "id": "safeconduct",
+      "repo": "SafeConduct/safeconduct-extension",
+      "commit": "32c081a6c7f42093f27504e160c64e77ffe53c27",
+      "license": "MIT",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "node scripts/build.mjs --out dist"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "node scripts/build.mjs --out dist"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "node scripts/build.mjs --out dist"
+            ]
+          }
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "node scripts/build.mjs --out dist"
+            ]
+          }
+        }
+      },
+      "notes": "Needs a SafeConduct API key."
+    },
+    {
+      "id": "browsa",
+      "repo": "browsa-io/captcha-solver",
+      "commit": "40d70fe1f4a66fd5c9b4f352779c07290beb8090",
+      "license": "MIT",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "dist/firefox",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build:firefox"
+            ]
+          }
+        }
+      },
+      "notes": "Needs a Browsa API key."
+    },
+    {
+      "id": "anticaptcha-extension",
+      "repo": "stufently/anticaptcha-extension",
+      "commit": "54cdac2024518f057a0aed5168337aab7b5e31ff",
+      "license": "MIT",
+      "solving": "other",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "dist/firefox",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        }
+      },
+      "notes": "Sends CAPTCHAs to a separate anticaptcha service (stufently/anticaptcha) whose address and key you set in the options. UI and docs are largely in Russian."
+    },
+    {
+      "id": "nevercaptcha",
+      "repo": "sknitd/never",
+      "commit": "295750a81c0fa011c079703e8ca25d0c390c0a94",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "unsupported",
+          "dir": "."
+        },
+        "safari": {
+          "support": "unsupported",
+          "dir": "."
+        }
+      },
+      "notes": "Uses your own LLM API keys. Requires chrome.debugger."
+    },
+    {
+      "id": "auto-captcha-llm",
+      "repo": "erichung9060/Auto_CAPTCHA_with_LLM",
+      "commit": "61c8342ccafcfd3f1e8008a655950752d14b7127",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "."
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "."
+        }
+      },
+      "notes": "Needs a Gemini or Google Cloud Vision key."
+    },
+    {
+      "id": "outcaptcha",
+      "repo": "theriley106/outCaptcha",
+      "commit": "ae35d9a0552eb2d65c59ce7f1c165a391b7b7483",
+      "license": "none",
+      "solving": "speech-service",
+      "targets": {
+        "chromium": {
+          "support": "needs-port",
+          "dir": "extension"
+        },
+        "chrome": {
+          "support": "needs-port",
+          "dir": "extension"
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "extension"
+        }
+      },
+      "notes": "Manifest V2. Also needs its local Python server (not installed or run by this tool), a Google Speech-to-Text key and, per its README, a browser started with web security disabled. Not recommended."
+    },
+    {
+      "id": "buster-safari",
+      "repo": "janoschp/buster-safari",
+      "commit": "ddbaa7d5556ff21379b22a1480c3cef993fe5bcc",
+      "license": "GPL-3.0",
+      "solving": "speech-service",
+      "targets": {},
+      "notes": "Native Xcode wrapper for Safari. Its sync-extension.sh clones and builds a Buster fork outside a container, so there is no automated target. Build by hand from its README."
+    },
+    {
+      "id": "buster-janoschp",
+      "repo": "janoschp/buster",
+      "commit": "13e87df2f6b1b2d49365cb29513d5450345001f0",
+      "license": "GPL-3.0",
+      "solving": "speech-service",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build:prod:chrome"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "dist/chrome",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build:prod:chrome"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "dist/firefox",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build:prod:firefox"
+            ]
+          }
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "dist/safari",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build:prod:safari"
+            ]
+          }
+        }
+      },
+      "notes": "Fork of dessant/buster that adds a Safari build target."
+    },
+    {
+      "id": "ikaptchasolve",
+      "repo": "Mahrkeenerh/iKaptchaSolve",
+      "commit": "737898d39d3e0c4153d00fa39a5c7e200b764b34",
+      "license": "none",
+      "solving": "local",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "."
+        },
+        "safari": {
+          "support": "needs-port",
+          "dir": "."
+        }
+      },
+      "notes": "Ikariam game CAPTCHAs only, local model. The built bundle is committed, so it is loaded as is."
+    },
+    {
+      "id": "descaptcha",
+      "repo": "earthwrld/recaptcha-auto-solver",
+      "commit": "0c08cfcbe2945f39460021770d013a9695ff481f",
+      "license": "none",
+      "solving": "speech-service",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "."
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "."
+        }
+      },
+      "notes": "reCAPTCHA audio through Wit.ai with your own token."
+    },
+    {
+      "id": "hyper-captcha-solver",
+      "repo": "Imranfxts/hyper-captcha-solver",
+      "commit": "747fc03a6f898c7d4c70733237d70d5708c207c5",
+      "license": "none",
+      "solving": "other",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "extension"
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "extension"
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "extension"
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "extension"
+        }
+      },
+      "notes": "kolotibablo.com only. Tesseract.js and Web Speech; optional 2Captcha key for hCaptcha. Requests access to cdn.jsdelivr.net: check for remotely loaded code."
+    },
+    {
+      "id": "icemellow-captchasolver",
+      "repo": "icemellow-me/captcha-solver-extension",
+      "commit": "8643022cba4e09533cbe6b65f10d9762fde77985",
+      "license": "MIT",
+      "solving": "other",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "."
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "."
+        }
+      },
+      "notes": "Needs your own self-hosted solver servers."
+    },
+    {
+      "id": "captchaerpide",
+      "repo": "ERPIDE/captcha-erpide-extension",
+      "commit": "2ecccc0b3cede3258eef799ad3a3b80a19e0c3d1",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "dist",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        }
+      },
+      "notes": "Needs a CaptchaERPIDE API key. Docs are in Turkish."
+    },
+    {
+      "id": "qim-recaptcha",
+      "repo": "wal3fo/Qim-reCaptcha-Solver",
+      "commit": "812e16cb795ae8f59ea037e50450ccac7ae7b654",
+      "license": "MIT",
+      "solving": "speech-service",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "extension"
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "extension"
+        },
+        "firefox": {
+          "support": "needs-port",
+          "dir": "extension"
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "extension"
+        }
+      },
+      "notes": "Wit.ai token required. Only the extension folder is used; the repository Playwright script is not."
+    },
+    {
+      "id": "tertuyul-shortlink",
+      "repo": "nubieminer/Bypass-Shortlink-Captcha",
+      "commit": "df3a2e0c29d56314b309f78b4906986447d8cbd8",
+      "license": "MIT",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "unsupported",
+          "dir": "."
+        },
+        "safari": {
+          "support": "unsupported",
+          "dir": "."
+        }
+      },
+      "notes": "Needs a Tertuyul API key. Broad permissions (debugger, userScripts, all sites); also skips shortlink pages."
+    },
+    {
+      "id": "sadcaptcha-tiktok",
+      "repo": "gbiz123/sadcaptcha-chrome-extensino",
+      "commit": "63ac79252ee1fecd5d9b5ebaa67b5946da783bba",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "unsupported",
+          "dir": "."
+        },
+        "safari": {
+          "support": "unsupported",
+          "dir": "."
+        }
+      },
+      "notes": "Needs a SadCaptcha API key. Committed JavaScript is loaded as is; the tree includes node_modules."
+    },
+    {
+      "id": "sadcaptcha-temu",
+      "repo": "gbiz123/temu-captcha-solver-chrome-extension",
+      "commit": "f3fcc5908de2d4e508105bf2296bbda7dff1d5b2",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "unsupported",
+          "dir": "."
+        },
+        "safari": {
+          "support": "unsupported",
+          "dir": "."
+        }
+      },
+      "notes": "Needs a SadCaptcha API key. Committed JavaScript is loaded as is (TypeScript is not a declared dependency)."
+    },
+    {
+      "id": "sadcaptcha-shopee",
+      "repo": "gbiz123/shopee-captcha-solver-chrome-extension",
+      "commit": "f8ff087cdcf38c6d6ee5ccf533f0aba59f1029b0",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": ".",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": ".",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "firefox": {
+          "support": "unsupported",
+          "dir": ".",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        },
+        "safari": {
+          "support": "unsupported",
+          "dir": ".",
+          "build": {
+            "image": "docker.io/library/node:24-bookworm@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f",
+            "commands": [
+              "npm ci",
+              "npm run build"
+            ]
+          }
+        }
+      },
+      "notes": "Needs a SadCaptcha API key. README says to compile before loading."
+    },
+    {
+      "id": "sadcaptcha-shein",
+      "repo": "gbiz123/shein-captcha-solver-chrome-extension",
+      "commit": "c7b7b9c43a72458ad344e0ef37d61626699bcc0b",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "."
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "."
+        }
+      },
+      "notes": "Needs a SadCaptcha API key. Committed JavaScript is loaded as is; the tree includes node_modules."
+    },
+    {
+      "id": "sadcaptcha-geetest",
+      "repo": "gbiz123/geetest-captcha-solver-chrome-extension",
+      "commit": "e7fb1ceb545653e06c6b772b994332da34670585",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "untested",
+          "dir": "."
+        },
+        "safari": {
+          "support": "untested",
+          "dir": "."
+        }
+      },
+      "notes": "Needs a SadCaptcha API key. Committed JavaScript is loaded as is."
+    },
+    {
+      "id": "sadcaptcha-sports-betting",
+      "repo": "gbiz123/sports-betting-captcha-solver-chrome-extension",
+      "commit": "8cf951c78c1e58dc44bc952de578c6373424877b",
+      "license": "none",
+      "solving": "paid-api",
+      "targets": {
+        "chromium": {
+          "support": "untested",
+          "dir": "."
+        },
+        "chrome": {
+          "support": "untested",
+          "dir": "."
+        },
+        "firefox": {
+          "support": "unsupported",
+          "dir": "."
+        },
+        "safari": {
+          "support": "unsupported",
+          "dir": "."
+        }
+      },
+      "notes": "Needs a SadCaptcha API key. Committed JavaScript is loaded as is."
+    }
+  ]
+}
