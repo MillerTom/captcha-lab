@@ -14,10 +14,14 @@ type Manifest = Record<string, any>;
 
 export const isFirefoxFamily = (b: Browser) => b === 'firefox' || b === 'iztok';
 
+const ESCAPES: Record<string, string> = { '<': '\\u003c', '>': '\\u003e', '/': '\\u002F', '\u2028': '\\u2028', '\u2029': '\\u2029' };
+/** A value written into generated script as a literal that cannot end the script or the line. */
+const literal = (value: unknown) => JSON.stringify(value).replace(/[<>/\u2028\u2029]/g, (c) => ESCAPES[c]!);
+
 /** The script that writes the chosen options once per distinct set of values. */
 export function seedScript(area: Area, values: Values, extra: Extra = {}): string {
   const stamp = createHash('sha256').update(JSON.stringify([area, values])).digest('hex').slice(0, 16);
-  const data = JSON.stringify(values).replaceAll('<', '\\u003c');
+  const data = literal(values);
   const merge = `const put = (root, path, value) => { const keys = path.split('.'); let at = root; for (const k of keys.slice(0, -1)) at = at[k] = typeof at[k] === 'object' && at[k] ? at[k] : {}; at[keys.at(-1)] = value; };`;
   if (area === 'localStorage') {
     return `(() => { ${merge}
@@ -38,14 +42,14 @@ export function seedScript(area: Area, values: Values, extra: Extra = {}): strin
   setTimeout(async () => {
     if ((await store.get('__captchaLab')).__captchaLab === '${stamp}') return;
     // Wait up to 15 seconds for the extension's own first-run migration.
-    const after = ${JSON.stringify(extra.after ?? null)};
+    const after = ${literal(extra.after ?? null)};
     for (let i = 0; after && i < 30 && (await store.get(after))[after] === undefined; i++) await new Promise((r) => globalThis.setTimeout(r, 500));
     const values = ${data};
     const tops = [...new Set(Object.keys(values).map((k) => k.split('.')[0]))];
     const current = await store.get(tops);
     for (const [path, value] of Object.entries(values)) put(current, path, value);
     // Companions only fill gaps, and only inside an object that is being preset.
-    for (const [path, value] of Object.entries(${JSON.stringify(extra.companions ?? {})})) {
+    for (const [path, value] of Object.entries(${literal(extra.companions ?? {})})) {
       const keys = path.split('.');
       if (tops.includes(keys[0]) && keys.reduce((at, k) => at?.[k], current) === undefined) put(current, path, value);
     }

@@ -64,7 +64,8 @@ let next = 0;
 const waiting = new Map<number, (message: any) => void>();
 socket.onmessage = (event) => {
   const message = JSON.parse(String(event.data));
-  waiting.get(message.id)?.(message);
+  const reply = waiting.get(Number(message.id));
+  if (typeof reply === 'function') reply(message);
 };
 const send = (method: string, params: object) =>
   new Promise<any>((done, error) => {
