@@ -37,6 +37,13 @@ describe(`catalog extensions in ${browserName}`, () => {
   before(async () => { await new Promise<void>((done) => server.listen(0, '127.0.0.1', done)); });
   after(() => { server.close(); server.closeAllConnections(); });
 
+  // Each entry is tested alone: extensions left installed interfere with the ones after them.
+  let installed: string | undefined;
+  afterEach(async () => {
+    if (installed && target !== 'safari') await browser.uninstallExtension(installed);
+    installed = undefined;
+  });
+
   /** WebdriverIO cannot do this in Safari, so call safaridriver's extension command directly. */
   async function install(dir: string): Promise<string> {
     if (target !== 'safari') return String(await browser.installExtension(dir));
@@ -73,6 +80,7 @@ describe(`catalog extensions in ${browserName}`, () => {
       }
 
       const id = await install(dir);
+      installed = id;
       expect(id).toBeTruthy();
       if (!check) return;
 
