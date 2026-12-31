@@ -4,7 +4,8 @@ Thanks for helping. Start with an issue labelled `good first issue`.
 
 ## Set up
 
-Node 24 or later. The tool has no dependencies, so just run `npm test`.
+Node 24 or later. The tool has no runtime dependencies, so just run `npm test`.
+For the type check, run `npm ci --ignore-scripts && npm run typecheck`.
 Browser tests live in `e2e/` and have their own package (see the README).
 
 ## Pull requests

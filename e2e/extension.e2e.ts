@@ -15,7 +15,7 @@ if (process.env.CI && process.platform === 'linux') chromeFlags.push('--no-sandb
 const capabilities: Record<string, WebdriverIO.Capabilities> = {
   chrome: {
     browserName: 'chrome',
-    'goog:chromeOptions': { binary: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: chromeFlags },
+    'goog:chromeOptions': { binary: process.platform === 'linux' ? '/usr/bin/google-chrome' : '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: chromeFlags },
   },
   // E2E_CHROMIUM_BINARY uses an already downloaded Chrome for Testing instead of fetching one.
   chromium: {

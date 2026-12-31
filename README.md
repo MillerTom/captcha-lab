@@ -1,6 +1,8 @@
 # captcha-lab
 
-**Status: early.** A test extension loads in Chrome (locally), Chromium and Firefox (CI). Safari is checked by hand. The command-line adapters for Chromium and Firefox have not been run. No entry is confirmed to solve a CAPTCHA.
+[![test](https://github.com/MillerTom/captcha-lab/actions/workflows/test.yml/badge.svg)](https://github.com/MillerTom/captcha-lab/actions/workflows/test.yml)
+
+**Status: early.** Extensions load in Chrome, Chromium, Firefox and Iztok. In Safari they load in automated tests only; none has been shown running on a page there. One local solver passes its own two sample images. No entry is confirmed to solve a real site's CAPTCHA.
 
 Installs open-source CAPTCHA-solver browser extensions into isolated browser profiles on macOS.
 
@@ -30,8 +32,6 @@ Safari cannot be isolated: the extension goes into your own Safari.
 
 ## What "support" means
 
-No entry has been built or run by this project yet.
-
 - `untested`: nothing obvious rules it out.
 - `needs-port`: the extension as published uses something that browser lacks.
 - `unsupported`: it cannot work there without being redesigned, and the tool refuses to build it.
@@ -46,7 +46,7 @@ Some builds download packages or binaries at build time, so a pinned commit does
 
 Add it to `catalog.json` with a full commit SHA, then run `npm test`. A target's `dir` is the folder holding `manifest.json`; with `build`, the commands run in a container at the source root first.
 
-Safari: `install --run` uses `scripts/safari-allow-unsigned.applescript` to allow unsigned extensions and tick the new one. It needs Accessibility access and an English Safari. Safari may ask for your password; the script never reads it. The setting resets when Safari quits.
+Safari: `install --run` can turn on "Allow unsigned extensions" with `scripts/safari-allow-unsigned.applescript`. It needs Accessibility access and an English Safari. Safari may ask for your password; the script never reads it. The setting resets when Safari quits. You tick each extension yourself.
 
 Chrome: `src/chrome-pipe.ts` loads the extension into regular Google Chrome over its debugging pipe, in a dedicated profile. The command stays in the foreground until you quit that Chrome, and the extension is loaded again on each launch.
 
@@ -88,8 +88,9 @@ Loading and stored options are tested. **Whether an extension solves a CAPTCHA i
 
 ## CI/CD
 
-- `test`: unit tests, then browser tests in Chromium and Firefox, on pushes to main and pull requests.
+- `test`: unit tests (Linux and macOS) and a type check, then browser tests in Chrome, Chromium and Firefox, on pushes to main and pull requests.
 - `release`: pushing a `v*` tag runs the tests and publishes a GitHub release.
+- `build check`: manual; builds third-party extensions and loads them in Chrome, Chromium and Firefox. Nothing built is kept.
 - `safari`: manual; loads the no-build extensions into real Safari on a GitHub Mac. Loading only, not behaviour on pages.
 - `upstream updates`: weekly report of new upstream commits; it never changes pins.
 
