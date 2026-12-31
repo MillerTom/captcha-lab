@@ -2,8 +2,11 @@
 // automation window, so this is for testing, not for installing into someone's everyday Safari.
 // Run `safaridriver --enable` once first (CI runners allow it through sudo without a password).
 import { spawn } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildTarget } from './build.ts';
 import { loadCatalog } from './catalog.ts';
@@ -33,22 +36,39 @@ try {
   const load = (path: string) => call('POST', `${session}/webextension`, { type: 'path', path });
   const unload = (id: string) => call('DELETE', `${session}/webextension/${encodeURIComponent(id)}`).catch(() => {});
 
-  // First the harmless test extension: it must run on a page, not merely load.
-  try {
-    const fixture = await load(fileURLToPath(new URL('../e2e/fixture', import.meta.url)));
-    await call('POST', `${session}/url`, { url: page });
-    let ran = '';
-    for (let i = 0; i < 20 && ran !== 'loaded'; i++) {
-      await sleep(500);
-      ran = await call('POST', `${session}/execute/sync`, { script: "return document.documentElement.dataset.captchaLab || ''", args: [] });
+  // First the harmless test extension: it must run on a page, not merely load. Safari decides site
+  // access separately from loading, so try each way of declaring it and report which one runs.
+  const fixture = fileURLToPath(new URL('../e2e/fixture', import.meta.url));
+  const variants: [string, object, string][] = [
+    ['content script only', {}, page],
+    ['with host_permissions', { host_permissions: ['http://127.0.0.1/*'] }, page],
+    ['all urls', { host_permissions: ['<all_urls>'], content_scripts: [{ matches: ['<all_urls>'], js: ['content.js'] }] }, page],
+    ['all urls, localhost', { host_permissions: ['<all_urls>'], content_scripts: [{ matches: ['<all_urls>'], js: ['content.js'] }] }, page.replace('127.0.0.1', 'localhost')],
+  ];
+  let fixtureRan = false;
+  for (const [name, extra, url] of variants) {
+    try {
+      const copy = mkdtempSync(join(tmpdir(), 'cl-fixture-'));
+      cpSync(fixture, copy, { recursive: true });
+      const file = join(copy, 'manifest.json');
+      writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), ...extra }));
+      const { extension } = await load(copy);
+      await sleep(1000);
+      await call('POST', `${session}/url`, { url });
+      let ran = '';
+      for (let i = 0; i < 10 && ran !== 'loaded'; i++) {
+        if (i === 5) await call('POST', `${session}/refresh`, {});
+        await sleep(500);
+        ran = await call('POST', `${session}/execute/sync`, { script: "return document.documentElement.dataset.captchaLab || ''", args: [] });
+      }
+      fixtureRan ||= ran === 'loaded';
+      console.log(`fixture ${name.padEnd(24)} ${ran === 'loaded' ? 'ran on the page' : 'loaded, but did not run on the page'}`);
+      await unload(extension);
+    } catch (error) {
+      console.log(`fixture ${name.padEnd(24)} FAIL ${(error as Error).message.slice(0, 160)}`);
     }
-    console.log(`fixture                      ${ran === 'loaded' ? 'ran on the page' : 'loaded, but did not run on the page'}`);
-    if (ran !== 'loaded') failures++;
-    await unload(fixture.extension);
-  } catch (error) {
-    failures++;
-    console.log(`fixture                      FAIL ${(error as Error).message}`);
   }
+  if (!fixtureRan) failures++;
 
   const paths = makePaths();
   for (const entry of loadCatalog().entries) {
