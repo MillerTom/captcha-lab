@@ -1,12 +1,15 @@
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Adapter, Entry, Paths, Step } from '../types.ts';
-import { chromeFamilyBlocker, profileArgs, removeSteps } from './chromium.ts';
+import { chromeFamilyBlocker, removeSteps } from './chromium.ts';
 
-// Branded Chrome 137+ ignores --load-extension, so loading is done by hand, once per profile.
-function open(e: Entry, p: Paths): Step {
+// Branded Chrome 137+ ignores --load-extension; src/chrome-pipe.ts loads it over the DevTools pipe instead.
+const LAUNCHER = fileURLToPath(new URL('../chrome-pipe.ts', import.meta.url));
+
+function load(e: Entry, p: Paths): Step {
   return {
-    description: `Open Google Chrome with the dedicated profile for ${e.id}`,
-    command: { file: '/usr/bin/open', args: ['-na', 'Google Chrome', '--args', ...profileArgs(p.profile(e, 'chrome'))] },
+    description: `Open Google Chrome with the dedicated profile and load ${e.id} (runs until you quit that Chrome)`,
+    command: { file: process.execPath, args: [LAUNCHER, '--extension', resolve(p.output(e, 'chrome')), '--profile', resolve(p.profile(e, 'chrome'))] },
   };
 }
 
@@ -14,16 +17,10 @@ export const chrome: Adapter = {
   browser: 'chrome',
   blocker: chromeFamilyBlocker,
   install(e, p) {
-    return [
-      open(e, p),
-      {
-        description: 'Load the unpacked extension',
-        manual: `In the Chrome window that just opened (not your usual one): type chrome://extensions in the address bar, turn on Developer mode, click "Load unpacked" and choose ${resolve(p.output(e, 'chrome'))} (press Cmd+Shift+G in the file dialog to paste the path).`,
-      },
-    ];
+    return [load(e, p)];
   },
   launch(e, p) {
-    return [open(e, p)];
+    return [load(e, p)];
   },
   remove(e, p) {
     return [

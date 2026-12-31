@@ -44,10 +44,11 @@ test('branded Chrome never uses --load-extension and uses a dedicated profile', 
   for (const steps of [a.install(entry, p), a.launch(entry, p)]) {
     for (const c of commands(steps)) {
       assert.ok(!c.args.some((x) => x.startsWith('--load-extension')));
-      assert.ok(c.args.includes(`--user-data-dir=${p.profile(entry, 'chrome')}`));
+      assert.equal(c.args[c.args.indexOf('--profile') + 1], p.profile(entry, 'chrome'));
+      assert.equal(c.args[c.args.indexOf('--extension') + 1], p.output(entry, 'chrome'));
     }
+    assert.equal(manuals(steps), '');
   }
-  assert.match(manuals(a.install(entry, p)), /Load unpacked/);
 });
 
 test('chromium loads the built extension into a dedicated profile', () => {
