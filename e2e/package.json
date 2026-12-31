@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test --test-concurrency=1 extension.e2e.ts"
+    "test": "node --test --test-concurrency=1 --test-force-exit extension.e2e.ts"
   },
   "devDependencies": {
     "webdriverio": "^10.3.0"

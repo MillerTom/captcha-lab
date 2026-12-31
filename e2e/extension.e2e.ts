@@ -10,6 +10,8 @@ import { remote } from 'webdriverio';
 const target = process.env.E2E_BROWSER ?? 'chrome';
 const fixture = fileURLToPath(new URL('./fixture', import.meta.url));
 const chromeFlags = ['--headless=new', '--enable-unsafe-extension-debugging', '--remote-debugging-pipe'];
+// GitHub's Linux runners block Chrome's sandbox. Off in CI only, never for local runs.
+if (process.env.CI && process.platform === 'linux') chromeFlags.push('--no-sandbox');
 const capabilities: Record<string, WebdriverIO.Capabilities> = {
   chrome: {
     browserName: 'chrome',
