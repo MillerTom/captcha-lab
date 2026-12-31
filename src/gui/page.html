@@ -18,7 +18,7 @@
 <p class="warn">These extensions are third-party code that nobody has audited. Many can read and change every site you visit. API keys you enter are saved inside the built extension on this Mac.</p>
 <h2>1. Browsers</h2><div id="browsers"></div>
 <h2>2. Extensions and their options</h2><div id="extensions"></div>
-<h2>3. Install</h2><button id="go">Install selected</button><div id="log" aria-live="polite"></div>
+<h2>3. Install</h2><button type="button" id="go">Install selected</button><div id="log" aria-live="polite"></div>
 <script>
 const token = location.hash.slice(1);
 const api = (path, init = {}) => fetch(path, { ...init, headers: { 'x-token': token } });

@@ -35,15 +35,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      # Lets Chrome keep its sandbox on this disposable runner.
-      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-      # The preinstalled Firefox is a snap, which cannot use profiles under /tmp.
-      - if: matrix.browser == 'firefox'
-        run: curl -sSL 'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64' | tar -xJ -C "$RUNNER_TEMP"
-      - if: matrix.browser == 'chromium'
-        run: |
-          curl -sSLo "$RUNNER_TEMP/cft.zip" https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chrome-linux64.zip
-          unzip -q "$RUNNER_TEMP/cft.zip" -d "$RUNNER_TEMP"
+      - uses: ./.github/actions/setup-browser
+        with:
+          browser: ${{ matrix.browser }}
       # Does the local solver actually solve its sample images? Run before the option test changes settings.
       - if: matrix.id == 'local-captcha-solver'
         run: |

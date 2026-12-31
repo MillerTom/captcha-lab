@@ -1,5 +1,6 @@
 {
   "name": "captcha-lab",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,9 +9,12 @@
   "scripts": {
     "test": "node --test 'test/**/*.test.ts'",
     "cli": "node src/cli.ts",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=80 --test-coverage-functions=80 'test/**/*.test.ts'",
+    "lint": "biome lint src test scripts e2e"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/node": "^24.19.5",
     "typescript": "^7.1.2"
   }

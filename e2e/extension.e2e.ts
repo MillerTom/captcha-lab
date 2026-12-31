@@ -23,7 +23,10 @@ const capabilities: Record<string, WebdriverIO.Capabilities> = {
     ...(process.env.E2E_CHROMIUM_BINARY ? {} : { browserVersion: 'stable' }),
     'goog:chromeOptions': { args: chromeFlags, ...(process.env.E2E_CHROMIUM_BINARY ? { binary: process.env.E2E_CHROMIUM_BINARY } : {}) },
   },
-  firefox: { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless'] } },
+  firefox: {
+    browserName: 'firefox',
+    'moz:firefoxOptions': { args: ['-headless'], ...(process.env.E2E_FIREFOX_BINARY ? { binary: process.env.E2E_FIREFOX_BINARY } : {}) },
+  },
 };
 const skip = target === 'safari'
   ? 'Safari has no WebDriver BiDi, so WebdriverIO cannot install extensions there; use the adapter script and check by hand'

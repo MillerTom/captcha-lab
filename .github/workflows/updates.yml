@@ -5,10 +5,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: upstream-updates
 jobs:
   report:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -16,5 +21,15 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: |
-          { echo '## Upstream changes since the pinned commits'; echo '```'; node src/updates.ts; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - run: node src/updates.ts | tee "$RUNNER_TEMP/report.txt"
+      # Keeps one open issue with the latest report whenever a pin is behind or a check failed.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Upstream changes since the pinned commits
+        run: |
+          { echo '```'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } > "$RUNNER_TEMP/body.md"
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          grep -qE '/compare/|check failed' "$RUNNER_TEMP/report.txt" || exit 0
+          number=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then gh issue edit "$number" --body-file "$RUNNER_TEMP/body.md"
+          else gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"; fi

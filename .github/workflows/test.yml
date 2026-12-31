@@ -24,7 +24,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - run: npm test
+      # Fails if coverage drops below the floor.
+      - run: npm run coverage
   typecheck:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -37,8 +38,27 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: shellcheck scripts/*.sh "Install CAPTCHA Lab.command"
+      - name: actionlint
+        run: |
+          curl -sSfLo "$RUNNER_TEMP/actionlint.tar.gz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
   browser:
-    needs: [unit, typecheck]
+    needs: [unit, typecheck, lint]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -52,9 +72,34 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      - uses: ./.github/actions/setup-browser
+        with:
+          browser: ${{ matrix.browser }}
       - run: npm ci --ignore-scripts
         working-directory: e2e
-      - run: npm test
+      - run: |
+          if [ "$E2E_BROWSER" = chromium ]; then export E2E_CHROMIUM_BINARY="$RUNNER_TEMP/chrome-linux64/chrome"; fi
+          if [ "$E2E_BROWSER" = firefox ]; then export E2E_FIREFOX_BINARY="$RUNNER_TEMP/firefox/firefox"; fi
+          npm test
         working-directory: e2e
         env:
           E2E_BROWSER: ${{ matrix.browser }}
+  # Packages the release, unzips it and installs from it, as a user would.
+  installer:
+    needs: [unit, typecheck, lint]
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: ./scripts/package.sh
+      - run: |
+          unzip -q dist/captcha-lab-*.zip -d "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP"/release/captcha-lab-*
+          sh scripts/make-installer-app.sh
+          test -d "$HOME/Applications/CAPTCHA Lab/CAPTCHA Lab Installer.app"
+          node scripts/ci-install.ts
