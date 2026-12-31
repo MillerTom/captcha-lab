@@ -63,3 +63,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [docs/architecture.md](docs/architecture
 ## License
 
 MIT for this tool. Catalogued extensions keep their own licenses and are not included here.
+
+## CI/CD
+
+- `test`: unit tests, then browser tests in Chromium and Firefox, on pushes to main and pull requests.
+- `release`: pushing a `v*` tag runs the tests and publishes a GitHub release.
+- `upstream updates`: weekly report of new upstream commits; it never changes pins.
