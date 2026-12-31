@@ -1,0 +1,40 @@
+name: build check
+# Builds each catalog entry that needs a build and loads it into headless Chrome.
+# Runs third-party code, so: manual only, read-only token, no secrets, one throwaway runner per entry.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.ids.outputs.ids }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: ids
+        run: |
+          node -e 'const c=require("./catalog.json");console.log("ids="+JSON.stringify(c.entries.filter(e=>e.targets.chrome?.build&&e.targets.chrome.support!=="unsupported").map(e=>e.id)))' >> "$GITHUB_OUTPUT"
+  build:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        id: ${{ fromJSON(needs.list.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Lets Chrome keep its sandbox on this disposable runner.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: node src/smoke.ts "$ENTRY"
+        env:
+          ENTRY: ${{ matrix.id }}
+          CAPTCHA_LAB_CHROME: /usr/bin/google-chrome
