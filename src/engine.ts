@@ -1,6 +1,6 @@
 // What the graphical installer does: list what can be installed, build it, and write launchers.
 import { execFile } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,13 +40,22 @@ export function checkValues(options: Options, raw: Record<string, unknown>): Val
   return values;
 }
 
+function selectedDeveloperDir(): string {
+  try {
+    return readlinkSync('/var/db/xcode_select_link');
+  } catch {
+    return '/Applications/Xcode.app/Contents/Developer';
+  }
+}
+
 /** What this Mac can do without installing anything else. Checked by file, so nothing pops up. */
 export function tools() {
   const has = (...paths: string[]) => paths.some((path) => existsSync(path));
   const onPath = (name: string) => (process.env.PATH ?? '').split(':').some((dir) => dir && existsSync(join(dir, name)));
   return {
     builder: onPath('podman') || has('/run/current-system/sw/bin/podman'),
-    xcode: has('/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild'),
+    // The selected developer folder, wherever Xcode is installed; reading the link shows no dialog.
+    xcode: has(join(selectedDeveloperDir(), 'usr/bin/xcodebuild'), '/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild'),
   };
 }
 
