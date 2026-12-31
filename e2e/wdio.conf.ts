@@ -1,4 +1,4 @@
-// WebdriverIO test runner. BROWSER = chrome | chromium | firefox | safari.
+// WebdriverIO test runner. BROWSER = chrome | chromium | firefox | firefox-nightly | iztok | safari.
 import { join } from 'node:path';
 
 export const browserName = process.env.BROWSER ?? 'chrome';
@@ -16,6 +16,9 @@ const capabilities: Record<string, WebdriverIO.Capabilities> = {
   // WebdriverIO downloads these two at the pinned versions.
   chromium: { browserName: 'chrome', browserVersion: '159.0.8154.112', 'goog:chromeOptions': { args: chromeArgs } },
   firefox: { browserName: 'firefox', browserVersion: 'stable_162.0.2', 'moz:firefoxOptions': { args: ['-headless'] } },
+  // Iztok is built on Firefox Nightly, so CI tests Nightly; `iztok` uses the copy installed on this Mac.
+  'firefox-nightly': { browserName: 'firefox', browserVersion: 'latest', 'moz:firefoxOptions': { args: ['-headless'] } },
+  iztok: { browserName: 'firefox', 'moz:firefoxOptions': { binary: process.env.IZTOK_BINARY ?? '/Applications/Iztok.app/Contents/MacOS/firefox', args: ['-headless'] } },
   safari: { browserName: 'safari' },
 };
 
