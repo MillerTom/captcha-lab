@@ -1,7 +1,7 @@
 // Loads every no-build Chrome target (or the ids given as arguments, builds included) into headless Chrome with a throwaway profile and records
 // whether it loads and its background starts. This does not show that anything solves a CAPTCHA.
 import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,6 +55,7 @@ for (const entry of loadCatalog().entries) {
   console.log(`${entry.id.padEnd(28)} ${result}`);
 }
 
+mkdirSync(paths.home, { recursive: true });
 writeFileSync(join(paths.home, `smoke-${browser}.json`), `${JSON.stringify(results, null, 2)}\n`);
 // An id that has no usable target for this browser is skipped, not failed.
 const expected = loadCatalog().entries.filter((e) => ids.includes(e.id) && e.targets[browser] && e.targets[browser]!.support !== 'unsupported').length;

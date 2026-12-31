@@ -90,3 +90,5 @@ Loading and stored options are tested. **Whether an extension solves a CAPTCHA i
 - `test`: unit tests, then browser tests in Chromium and Firefox, on pushes to main and pull requests.
 - `release`: pushing a `v*` tag runs the tests and publishes a GitHub release.
 - `upstream updates`: weekly report of new upstream commits; it never changes pins.
+
+Safari check, after ticking the test extension: `node e2e/safari-check.mjs`.
