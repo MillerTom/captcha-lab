@@ -1,6 +1,6 @@
 # captcha-lab
 
-**Status: early.** Chrome loading is tested. Firefox and Chromium are not yet verified. No entry is confirmed to solve a CAPTCHA.
+**Status: early.** A test extension loads in Chrome (locally), Chromium and Firefox (CI). Safari is checked by hand. The command-line adapters for Chromium and Firefox have not been run. No entry is confirmed to solve a CAPTCHA.
 
 Installs open-source CAPTCHA-solver browser extensions into isolated browser profiles on macOS.
 
@@ -54,7 +54,7 @@ Smoke test (no-build Chrome targets, headless, throwaway profiles): `node src/sm
 
 Update review: `node src/updates.ts` lists upstream commits newer than the pins and any added permissions. Read the diff before changing a pin; unchanged permissions do not mean the code is safe.
 
-Browser tests (WebdriverIO, separate package): `cd e2e && npm ci --ignore-scripts && E2E_BROWSER=chrome npm test`. `E2E_EXTENSION=<built folder>` also installs that extension. Verified in Chrome only; chromium and firefox download a browser on first run; Safari is skipped.
+Browser tests (WebdriverIO, separate package): `cd e2e && npm ci --ignore-scripts && E2E_BROWSER=chrome npm test`. `E2E_EXTENSION=<built folder>` also installs that extension. Chromium and Firefox download a browser on first run; Safari is skipped.
 
 ## Contributing
 
