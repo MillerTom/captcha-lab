@@ -52,7 +52,9 @@ describe(`catalog extensions in ${browserName}`, () => {
     const check = Boolean(process.env.CHECK_OPTIONS) && target !== 'safari' && options.fields.length > 0;
     const values = Object.fromEntries(options.fields.map((f) => [f.key, testValue(f)]));
 
-    it(`${entry.id} loads${check ? ' and keeps preset options' : ''}`, async () => {
+    it(`${entry.id} loads${check ? ' and keeps preset options' : ''}`, async function () {
+      // A first build pulls a container image and dependencies, which can take many minutes.
+      if (entry.targets[target]!.build) this.timeout(25 * 60_000);
       let dir = paths.output(entry, target);
       if (!process.env.PREINSTALLED) {
         await fetchSource(entry, paths);
