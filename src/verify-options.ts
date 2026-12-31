@@ -115,8 +115,10 @@ for (const entry of loadCatalog().entries) {
   const profile = mkdtempSync(join(tmpdir(), 'cl-verify-'));
   let line: string;
   try {
-    await fetchSource(entry, paths);
-    const dir = await buildTarget(entry, browser, paths, { area: options.area, values, extra: options });
+    const prebuilt = process.env.CAPTCHA_LAB_PREBUILT;
+    if (!prebuilt) await fetchSource(entry, paths);
+    // A prebuilt folder must come from a run of this script, which builds in the same test values.
+    const dir = prebuilt ? join(prebuilt, entry.id) : await buildTarget(entry, browser, paths, { area: options.area, values, extra: options });
     const stored = await readStorage(dir, options.area, profile);
     const wrong = Object.entries(values).filter(([path, value]) => {
       const [top, ...rest] = path.split('.');

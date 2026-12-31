@@ -34,8 +34,10 @@ for (const entry of loadCatalog().entries) {
   const profile = mkdtempSync(join(tmpdir(), 'cl-smoke-'));
   let result: string;
   try {
-    await fetchSource(entry, paths);
-    const extension = await buildTarget(entry, browser, paths);
+    // CAPTCHA_LAB_PREBUILT holds <id>/ folders built elsewhere, e.g. downloaded from CI.
+    const prebuilt = process.env.CAPTCHA_LAB_PREBUILT;
+    if (!prebuilt) await fetchSource(entry, paths);
+    const extension = prebuilt ? join(prebuilt, entry.id) : await buildTarget(entry, browser, paths);
     const manifest = JSON.parse(readFileSync(join(extension, 'manifest.json'), 'utf8'));
     const { stdout } = await run(process.execPath,
       [...(firefoxFamily ? [BIDI, '--binary', binary] : [PIPE]), '--check', '--extension', extension, '--profile', profile],

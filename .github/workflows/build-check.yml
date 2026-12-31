@@ -54,3 +54,12 @@ jobs:
           CAPTCHA_LAB_CHROME: /usr/bin/google-chrome
           CAPTCHA_LAB_CHROMIUM: ${{ runner.temp }}/chrome-linux64/chrome
           CAPTCHA_LAB_FIREFOX: ${{ runner.temp }}/firefox/firefox
+      # The Firefox build is also what Iztok runs, so keep it to test there without rebuilding.
+      - if: matrix.browser == 'firefox'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.id }}
+          path: ~/.captcha-lab/extensions/${{ matrix.id }}/firefox
+          retention-days: 3
+          if-no-files-found: ignore
+          include-hidden-files: true
