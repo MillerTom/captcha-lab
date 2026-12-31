@@ -34,14 +34,14 @@ const run = process.env.EXTENSIONS?.split(',').includes(ID) && browserName !== '
   it('reads both sample images', async function () {
     this.timeout(25 * 60_000); // includes the build
     source = await fetchSource(entry, paths);
-    const dir = await buildTarget(entry, browserName as Browser, paths);
+    const dir = await buildTarget(entry, (browserName === 'firefox-nightly' ? 'firefox' : browserName) as Browser, paths);
     const file = join(dir, 'manifest.json');
     const manifest = JSON.parse(readFileSync(file, 'utf8'));
     // Test copy only: in normal use the person grants site access, which no script may do.
     manifest.host_permissions = ['<all_urls>'];
     writeFileSync(file, JSON.stringify(manifest));
     const options = optionsFor(ID);
-    adapt(dir, ID, browserName as Browser, options.area, { 'captcha-settings.accessMode': 'all', 'captcha-settings.autoFill': true }, options);
+    adapt(dir, ID, (browserName === 'firefox-nightly' ? 'firefox' : browserName) as Browser, options.area, { 'captcha-settings.accessMode': 'all', 'captcha-settings.autoFill': true }, options);
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
 
     await browser.installExtension(dir);

@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { browser, expect } from '@wdio/globals';
+import { isFirefoxFamily } from '../../src/adapt.ts';
 import { buildTarget } from '../../src/build.ts';
 import { loadCatalog } from '../../src/catalog.ts';
 import { optionsFor, type Field } from '../../src/engine.ts';
@@ -14,7 +15,8 @@ import { makePaths } from '../../src/paths.ts';
 import type { Browser } from '../../src/types.ts';
 import { browserName } from '../wdio.conf.ts';
 
-const target = browserName as Browser;
+// Nightly takes the same builds as Firefox.
+const target = (browserName === 'firefox-nightly' ? 'firefox' : browserName) as Browser;
 const wanted = process.env.EXTENSIONS?.split(',').filter(Boolean) ?? [];
 const paths = makePaths();
 const entries = loadCatalog().entries.filter((e) => {
@@ -60,9 +62,9 @@ describe(`catalog extensions in ${browserName}`, () => {
         await fetchSource(entry, paths);
         dir = await buildTarget(entry, target, paths, check ? { area: options.area, values, extra: options } : undefined);
       }
-      if (check && target !== 'firefox') writeFileSync(join(dir, 'captcha-lab-verify.html'), '<!doctype html><title>verify</title>');
+      if (check && !isFirefoxFamily(target)) writeFileSync(join(dir, 'captcha-lab-verify.html'), '<!doctype html><title>verify</title>');
       // Firefox forbids automating extension pages, so a test-only content script reports storage instead.
-      if (check && target === 'firefox') {
+      if (check && isFirefoxFamily(target)) {
         const file = join(dir, 'manifest.json');
         const manifest = JSON.parse(readFileSync(file, 'utf8'));
         manifest.content_scripts = [...(manifest.content_scripts ?? []), { matches: ['http://127.0.0.1/*'], js: ['captcha-lab-verify.js'] }];
@@ -91,7 +93,7 @@ describe(`catalog extensions in ${browserName}`, () => {
       await browser.switchToWindow(handle);
       // The preset is written a few seconds after the first run, so read until it arrives.
       await browser.waitUntil(async () => {
-        if (target === 'firefox') {
+        if (isFirefoxFamily(target)) {
           await browser.url(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
           const text = await browser.$('html').getAttribute('data-stored');
           if (!text) return false;

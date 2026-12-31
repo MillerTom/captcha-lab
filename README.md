@@ -89,7 +89,7 @@ Loading and stored options are tested. **Whether an extension solves a CAPTCHA i
 | What | Tool |
 |---|---|
 | Unit tests and coverage | Vitest |
-| Browser end-to-end (Chrome, Chromium, Firefox, Safari) | WebdriverIO test runner |
+| Browser end-to-end (Chrome, Chromium, Firefox, Firefox Nightly, Safari; Iztok locally) | WebdriverIO test runner |
 | Graphical installer end-to-end | Playwright |
 | Lint and static analysis | Biome, TypeScript, shellcheck, actionlint, CodeQL, dependency review |
 | Releases | GitHub Actions: zip, `SHA256SUMS`, build provenance, generated notes |
