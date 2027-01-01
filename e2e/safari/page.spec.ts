@@ -1,6 +1,5 @@
 // Does an extension installed by this project run on a page in real Safari? CI only: see grant.py.
 import { execFileSync, spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
 import { appendFileSync, cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -18,8 +17,17 @@ const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const run = (file: string, args: string[]) => execFileSync(file, args, { encoding: 'utf8', timeout: 8 * 60_000, maxBuffer: 64 * 1024 * 1024 });
 const osascript = (script: string) => run('/usr/bin/osascript', ['-e', script]).trim();
 
-// Safari's password sheet needs a password this test knows, so give the throwaway account a new one.
-const password = `Ci-${randomBytes(12).toString('hex')}`;
+/**
+ * Safari's password sheet asks for the account password. GitHub's Macs log in automatically, and macOS
+ * keeps that password in /etc/kcpassword, obscured with a fixed, publicly known XOR key. It stays in
+ * memory: never printed, never on a command line.
+ */
+function runnerPassword(): string {
+  const key = [125, 137, 82, 35, 210, 188, 221, 234, 163, 185, 31];
+  const stored = execFileSync('/usr/bin/sudo', ['/bin/cat', '/etc/kcpassword']);
+  return Buffer.from(stored.map((byte, i) => byte ^ key[i % key.length]!)).toString('utf8').split('\0')[0]!;
+}
+let password = '';
 
 /** Runs the product's own "Allow unsigned extensions" script, answering the password sheet. */
 async function allowUnsigned(): Promise<void> {
@@ -62,7 +70,8 @@ test('the installed test extension runs on a local page', async ({}, info) => {
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
   try {
-    run('/usr/bin/sudo', ['/usr/bin/dscl', '.', '-passwd', `/Users/${process.env.USER}`, password]);
+    password = runnerPassword();
+    expect(password.length, 'no auto-login password on this runner').toBeGreaterThan(0);
 
     const paths = makePaths(mkdtempSync(join(tmpdir(), 'cl-safari-')));
     const entry = { id: 'fixture' } as Entry;
