@@ -5,4 +5,7 @@ if ! command -v node >/dev/null 2>&1 || [ "$(node -p 'process.versions.node.spli
   echo "CAPTCHA Lab needs Node.js 24 or later. Get it from https://nodejs.org and open this again."
   exit 1
 fi
+if [ ! -d node_modules/puppeteer-core ]; then
+  npm ci --omit=dev --ignore-scripts || exit 1
+fi
 exec node src/gui/server.ts
