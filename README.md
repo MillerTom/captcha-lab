@@ -52,7 +52,7 @@ Chrome: `src/chrome-pipe.ts` loads the extension into regular Google Chrome over
 
 Browser tests: `cd e2e && npm ci --ignore-scripts && BROWSER=chrome npm test`. `EXTENSIONS=<id,id>` picks catalog entries and `CHECK_OPTIONS=1` also checks preset options.
 
-Update review: `node src/updates.ts` lists upstream commits newer than the pins and any added permissions. Read the diff before changing a pin; unchanged permissions do not mean the code is safe.
+Update review: Renovate opens a pull request when a pinned project has newer commits. Read the upstream diff, including manifest permissions, before merging; unchanged permissions do not mean the code is safe.
 
 ## Contributing
 
@@ -97,7 +97,7 @@ Loading and stored options are tested. **Whether an extension solves a CAPTCHA i
 `test` runs on every push and pull request. `extensions` (manual) builds each third-party entry and tests it.
 `safari` checks that the installed test extension runs on a local page in real Safari. Safari normally asks a person
 for that access, so the test grants it by editing Safari's settings file, which it refuses to do anywhere but a
-disposable GitHub-hosted Mac. Started by hand, it also loads the no-build extensions (loading only). `upstream updates` runs weekly and keeps one issue open while
-pins are behind. To release, set the version in `package.json` and push a matching `v*` tag.
+disposable GitHub-hosted Mac. Started by hand, it also loads the no-build extensions (loading only). `renovate` runs weekly and proposes pin updates. Checks on its pull requests wait
+until a maintainer approves them or closes and reopens the pull request. To release, set the version in `package.json` and push a matching `v*` tag.
 
 Verify a download: `gh attestation verify captcha-lab-<version>.zip -R MillerTom/captcha-lab`.
