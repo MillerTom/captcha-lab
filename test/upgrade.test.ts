@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'vitest';
-import { forget, installed, upgrade, type Result } from '../src/engine.ts';
+import { findEntry, loadCatalog } from '../src/catalog.ts';
+import { buildStamp, forget, installed, isCurrent, upgrade, type Result } from '../src/engine.ts';
 import { makePaths } from '../src/paths.ts';
 
 function home(record?: object) {
@@ -35,5 +36,19 @@ test('forget removes one entry and keeps the file private', () => {
   forget('chrome', 'a', paths);
   assert.deepEqual(installed(paths), { chrome: { b: {} } });
   assert.equal(statSync(join(dir, 'installed.json')).mode & 0o077, 0);
+  done();
+});
+
+test('a build is current only while its inputs are unchanged', () => {
+  const { paths, dir, done } = home();
+  const entry = findEntry(loadCatalog(), 'local-captcha-solver');
+  assert.equal(isCurrent(entry, 'chrome', {}, paths), false);
+  mkdirSync(paths.output(entry, 'chrome'), { recursive: true });
+  writeFileSync(join(paths.output(entry, 'chrome'), 'manifest.json'), '{}');
+  mkdirSync(join(dir, 'stamps'));
+  writeFileSync(join(dir, 'stamps', 'chrome-local-captcha-solver'), buildStamp(entry, 'chrome', {}));
+  assert.equal(isCurrent(entry, 'chrome', {}, paths), true);
+  assert.equal(isCurrent(entry, 'chrome', { automatic: false }, paths), false);
+  assert.equal(isCurrent({ ...entry, commit: '0'.repeat(40) }, 'chrome', {}, paths), false);
   done();
 });
