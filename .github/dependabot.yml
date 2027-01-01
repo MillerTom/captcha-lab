@@ -8,6 +8,10 @@ updates:
     directory: /e2e
     schedule:
       interval: monthly
+    ignore:
+      # Types must match the Node version the project supports (24).
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
   - package-ecosystem: npm
     directory: /
     schedule:
