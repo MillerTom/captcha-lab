@@ -155,3 +155,13 @@ jobs:
       - run: brew style millertom/captcha-lab/captcha-lab
       - run: brew install millertom/captcha-lab/captcha-lab
       - run: brew test millertom/captcha-lab/captcha-lab
+  # The single check the organization's branch rules require.
+  ci:
+    if: always()
+    needs: [unit, typecheck, lint, browser, installer, homebrew]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1
+        with:
+          jobs: ${{ toJSON(needs) }}
