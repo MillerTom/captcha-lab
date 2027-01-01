@@ -61,6 +61,7 @@ const quitSafari = async () => {
 
 test.skip(!hosted, 'only on a disposable GitHub-hosted Mac');
 
+// biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructuring pattern to pass testInfo.
 test('the installed test extension runs on a local page', async ({}, info) => {
   let ran = false;
   const server = createServer((req, res) => {
