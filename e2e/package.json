@@ -5,6 +5,7 @@
   "scripts": {
     "test": "wdio run wdio.conf.ts",
     "test:installer": "playwright test",
+    "test:safari-page": "playwright test -c safari",
     "typecheck": "tsc"
   },
   "overrides": {

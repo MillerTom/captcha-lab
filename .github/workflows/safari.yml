@@ -1,11 +1,17 @@
 name: safari
-# Loads the no-build extensions into real Safari on a GitHub Mac. Third-party code: manual only.
+# load: loads the no-build extensions into real Safari. page: the test extension runs on a local page.
+# Both run on throwaway GitHub Macs. Third-party code in `load`: manual only.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  safari:
+  load:
+    # Third-party code, so only when asked for.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -31,3 +37,29 @@ jobs:
             coverage
           if-no-files-found: ignore
           retention-days: 14
+  page:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+        working-directory: e2e
+      # The packaging tool the product calls ships with Xcode 26; the runner's default is older.
+      - run: sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | sort -V | tail -1)"
+      - run: npm run test:safari-page
+        working-directory: e2e
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: safari-page
+          path: |
+            reports
+            e2e/safari/test-results
+            e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 7
