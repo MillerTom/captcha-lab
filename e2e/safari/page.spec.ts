@@ -7,8 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { getAdapter } from '../../src/adapters/index.ts';
 import { makePaths } from '../../src/paths.ts';
+import { safariCommands } from '../../src/safari.ts';
 import type { Entry } from '../../src/types.ts';
 
 const hosted = process.env.GITHUB_ACTIONS === 'true' && process.env.RUNNER_ENVIRONMENT === 'github-hosted';
@@ -82,10 +82,7 @@ test('the installed test extension runs on a local page', async ({}, info) => {
     // The content script reports back, so the test can see that it ran.
     appendFileSync(join(built, 'content.js'), "new Image().src = '/ran';\n");
     // Package, build and register with the same steps the product uses.
-    for (const step of getAdapter('safari').install(entry, paths)) {
-      if (!step.command || step.command.file.endsWith('osascript')) continue;
-      run(step.command.file, step.command.args);
-    }
+    for (const [file, args] of safariCommands(entry, paths)) run(file, args);
 
     run('/usr/bin/open', ['-a', 'Safari']);
     await sleep(5000);

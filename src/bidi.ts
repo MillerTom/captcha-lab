@@ -1,10 +1,11 @@
 // Starts Firefox or a Firefox-based browser (Iztok) with its own profile and loads extensions as
-// temporary add-ons over WebDriver BiDi. They last until that browser is closed.
+// temporary add-ons with Puppeteer over WebDriver BiDi. They last until that browser is closed.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import puppeteer from 'puppeteer-core';
 
 const { values } = parseArgs({
   options: {
@@ -58,32 +59,11 @@ const address = await new Promise<string>((done) => {
   browser.stdout.on('data', look);
   browser.stderr.on('data', look);
 });
-const socket = new WebSocket(`${address}/session`);
-await new Promise((done, error) => { socket.onopen = done; socket.onerror = error; });
-let next = 0;
-const waiting = new Map<number, (message: any) => void>();
-socket.onmessage = (event) => {
-  const message = JSON.parse(String(event.data));
-  const reply = waiting.get(Number(message.id));
-  if (typeof reply === 'function') reply(message);
-};
-const send = (method: string, params: object) =>
-  new Promise<any>((done, error) => {
-    waiting.set(++next, (m) => (m.type === 'error' ? error(new Error(`${method}: ${m.message}`)) : done(m.result)));
-    socket.send(JSON.stringify({ id: next, method, params }));
-  });
-
 try {
-  await send('session.new', { capabilities: {} });
-  for (const dir of values.extension) {
-    const result = await send('webExtension.install', { extensionData: { type: 'path', path: resolve(dir) } });
-    console.log(`Loaded extension ${result.extension}.`);
-  }
+  const client = await puppeteer.connect({ browserWSEndpoint: `${address}/session`, protocol: 'webDriverBiDi', defaultViewport: null });
+  for (const dir of values.extension) console.log(`Loaded extension ${(await client.installExtension(resolve(dir))).id}.`);
   clearTimeout(timer);
-  if (values.url) {
-    const { contexts } = await send('browsingContext.getTree', {});
-    await send('browsingContext.navigate', { context: contexts[0].context, url: values.url, wait: 'complete' });
-  }
+  if (values.url) await (await client.pages())[0]!.goto(values.url);
   if (values.check) browser.kill();
   else console.log(`The browser stays open until you quit it (${ids.length} extension(s)).`);
 } catch (error) {

@@ -1,25 +1,26 @@
 // What the graphical installer does: list what can be installed, build it, and write launchers.
 import { execFile } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import type { Area, Extra, Values } from './adapt.ts';
-import { getAdapter } from './adapters/index.ts';
 import { binaryFor, NAMES } from './browsers.ts';
 import { buildTarget } from './build.ts';
 import { findEntry, loadCatalog } from './catalog.ts';
 import { fetchSource } from './fetch.ts';
-import { inspect, readManifest } from './inspect.ts';
+import { blocker, readManifest, readsAllSites } from './manifest.ts';
 import { makePaths } from './paths.ts';
+import { safariCommands, safariDir } from './safari.ts';
 import { BROWSERS, type Browser, type Entry, type Paths } from './types.ts';
 
 const exec = promisify(execFile);
 const src = (name: string) => fileURLToPath(new URL(name, import.meta.url));
 
 export interface Field { key: string; type: 'boolean' | 'string' | 'number' | 'select'; label: string; default: unknown; choices?: unknown[]; secret?: boolean }
-export interface Options extends Extra { area: Area; fields: Field[]; note?: string; warning?: string }
+export interface Options extends Extra { area: Area; fields: Field[]; note?: string; warning?: string; automatic?: { values: Values; grant?: string[] } }
 
 export function optionsFor(id: string): Options {
   const file = src(`../options/${id}.json`);
@@ -66,6 +67,7 @@ export function state() {
     extensions: loadCatalog().entries.map((e) => ({
       id: e.id, repo: e.repo, license: e.license, solving: e.solving, notes: e.notes ?? '',
       needsBuild: Object.values(e.targets).some((t) => t.build),
+      installedIn: BROWSERS.filter((b) => installed()[b]?.[e.id]),
       support: Object.fromEntries(BROWSERS.map((b) => [b, e.targets[b]?.support ?? 'unsupported'])),
       options: optionsFor(e.id),
     })).filter((e) => Object.values(e.support).some((s) => s !== 'unsupported')),
@@ -75,12 +77,33 @@ export function state() {
 export interface Request { browsers: Browser[]; extensions: Record<string, Record<string, unknown>> }
 export interface Result { browser: Browser; id: string; ok: boolean; message: string }
 
+/** Everything a built copy depends on, so an unchanged one is not built again. */
+export function buildStamp(e: Entry, b: Browser, raw: Record<string, unknown>): string {
+  const code = ['./adapt.ts', './build.ts'].map((file) => readFileSync(src(file), 'utf8'));
+  return createHash('sha256').update(JSON.stringify([e.commit, e.targets[b], optionsFor(e.id), raw, code])).digest('hex');
+}
+
+export function isCurrent(e: Entry, b: Browser, raw: Record<string, unknown>, p: Paths): boolean {
+  const file = join(p.home, 'stamps', `${b}-${e.id}`);
+  return existsSync(join(p.output(e, b), 'manifest.json')) && existsSync(file) && readFileSync(file, 'utf8') === buildStamp(e, b, raw);
+}
+
+/** Fetches and builds one extension with the chosen options. Automatic solving is on unless turned off. */
+export async function prepare(e: Entry, b: Browser, raw: Record<string, unknown>, p: Paths): Promise<string> {
+  const options = optionsFor(e.id);
+  const { automatic = true, ...chosen } = checkValues(options, raw);
+  // Never in Safari: that is the person's everyday browser, not a separate profile.
+  const auto = automatic && b !== 'safari' ? options.automatic : undefined;
+  if (isCurrent(e, b, raw, p)) return p.output(e, b);
+  await fetchSource(e, p);
+  const output = await buildTarget(e, b, p, { area: options.area, values: { ...auto?.values, ...chosen }, extra: { ...options, grant: auto?.grant } });
+  mkdirSync(join(p.home, 'stamps'), { recursive: true });
+  writeFileSync(join(p.home, 'stamps', `${b}-${e.id}`), buildStamp(e, b, raw));
+  return output;
+}
+
 async function installSafari(e: Entry, p: Paths): Promise<string> {
-  // The adapter's build steps, without the interactive ones: the person turns the extension on.
-  for (const step of getAdapter('safari').install(e, p)) {
-    if (!step.command || step.command.file.endsWith('osascript')) continue;
-    await exec(step.command.file, step.command.args, { maxBuffer: 64 * 1024 * 1024 });
-  }
+  for (const [file, args] of safariCommands(e, p)) await exec(file, args, { maxBuffer: 64 * 1024 * 1024 });
   return `Built. In Safari, turn on Developer > Allow unsigned extensions, then tick it under Settings > Extensions.`;
 }
 
@@ -134,6 +157,24 @@ export async function upgrade(progress: (r: Result) => void, p: Paths = makePath
   }
 }
 
+/** Takes an extension out of every browser it was installed in, and rewrites their launchers. */
+export async function remove(id: string, p: Paths = makePaths(), appsDir = join(homedir(), 'Applications', 'CAPTCHA Lab')): Promise<string[]> {
+  const e = findEntry(loadCatalog(), id);
+  const done: string[] = [];
+  for (const b of BROWSERS) {
+    if (!installed(p)[b]?.[id]) continue;
+    forget(b, id, p);
+    rmSync(p.output(e, b), { recursive: true, force: true });
+    rmSync(join(p.home, 'stamps', `${b}-${id}`), { force: true });
+    const left = Object.keys(installed(p)[b] ?? {});
+    if (b === 'safari') rmSync(safariDir(e, p), { recursive: true, force: true });
+    else if (left.length && binaryFor(b)) await writeLauncher(b, left, p, appsDir);
+    else rmSync(join(appsDir, `${NAMES[b]} with CAPTCHA Lab.app`), { recursive: true, force: true });
+    done.push(`Removed ${id} from ${NAMES[b]}.${b === 'safari' ? ' Also untick it in Safari > Settings > Extensions.' : ''}`);
+  }
+  return done.length ? done : [`${id} was not installed by the installer.`];
+}
+
 export async function install(request: Request, progress: (r: Result) => void, p: Paths = makePaths(), appsDir = join(homedir(), 'Applications', 'CAPTCHA Lab')): Promise<void> {
   const catalog = loadCatalog();
   for (const b of request.browsers) {
@@ -143,12 +184,11 @@ export async function install(request: Request, progress: (r: Result) => void, p
       try {
         const e = findEntry(catalog, id);
         if (b !== 'safari' && !binaryFor(b)) throw new Error(`${NAMES[b]} is not installed`);
-        const options = optionsFor(id);
-        await fetchSource(e, p);
-        const output = await buildTarget(e, b, p, { area: options.area, values: checkValues(options, raw), extra: options });
-        const blocker = getAdapter(b).blocker(readManifest(output)!);
-        if (blocker) throw new Error(blocker);
-        const access = inspect(output).allSites.length ? ' It can read every site you visit in this browser.' : '';
+        const output = await prepare(e, b, raw, p);
+        const manifest = readManifest(output);
+        const reason = blocker(b, manifest);
+        if (reason) throw new Error(reason);
+        const access = readsAllSites(manifest) ? ' It can read every site you visit in this browser.' : '';
         const message = b === 'safari' ? await installSafari(e, p) : 'Built.';
         done.push(id);
         const all = installed(p);
@@ -160,7 +200,7 @@ export async function install(request: Request, progress: (r: Result) => void, p
       }
     }
     if (b !== 'safari' && done.length) {
-      const app = await writeLauncher(b, done, p, appsDir);
+      const app = await writeLauncher(b, Object.keys(installed(p)[b] ?? {}), p, appsDir);
       progress({ browser: b, id: '', ok: true, message: `Open "${app}" to start ${NAMES[b]} with ${done.length} extension(s).` });
     }
   }

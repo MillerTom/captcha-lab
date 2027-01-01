@@ -17,19 +17,10 @@ Goal: nothing asks for a password that does not have to, and nothing consent-rel
 
 ## Safari with no clicks at all
 
-| Mac | Possible? |
-|---|---|
-| Managed (supervised), macOS 15 or later | Yes, with Apple's [Safari extensions declaration](https://support.apple.com/guide/deployment/safari-extensions-management-declarative-depff7fad9d8/web) ([schema](https://github.com/apple/device-management/blob/release/declarative/declarations/configurations/safari.extensions.settings.yaml)) |
-| Anyone else's Mac | No supported way was found. Apple leaves turning an extension on to the person |
-
-For a managed Mac: sign and notarize (set `CAPTCHA_LAB_TEAM_ID` when building), install the app on the Mac, then
-
-```
-node src/safari-mdm.ts --team <TeamID> --domain <site> <extension id>...
-```
-
-and give the output to whoever administers device management. Untested: it needs a Developer ID and an administrator.
-`AlwaysOn` also means the person cannot turn the extension off, so name only the sites it is meant for.
+Possible only on a managed (supervised) Mac with macOS 15 or later, using Apple's
+[Safari extensions declaration](https://support.apple.com/guide/deployment/safari-extensions-management-declarative-depff7fad9d8/web)
+in your device management tool, with a signed and notarized build (set `CAPTCHA_LAB_TEAM_ID`). Untested here.
+No supported way was found for other Macs.
 
 ## Do this before inviting everyday users
 The extensions are unaudited. Some send passwords or CAPTCHAs over unencrypted HTTP, and many can read every site.

@@ -87,7 +87,7 @@ jobs:
         working-directory: e2e
         env:
           BROWSER: ${{ matrix.browser }}
-          EXTENSIONS: captcha-solver-ex,capguru
+          EXTENSIONS: captcha-solver-ex,capguru,local-captcha-solver
           CHECK_OPTIONS: '1'
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -113,6 +113,7 @@ jobs:
       - run: |
           git archive --format=zip --prefix=captcha-lab/ -o "$RUNNER_TEMP/release.zip" HEAD
           unzip -q "$RUNNER_TEMP/release.zip" -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/captcha-lab" && npm ci --omit=dev --ignore-scripts
       - run: sh scripts/make-installer-app.sh && test -d "$HOME/Applications/CAPTCHA Lab/CAPTCHA Lab Installer.app"
         working-directory: ${{ runner.temp }}/captcha-lab
       - run: npm ci --ignore-scripts && npx playwright install chromium
@@ -127,6 +128,11 @@ jobs:
         env:
           PREINSTALLED: '1'
           EXTENSIONS: captcha-solver-ex,capguru
+      # The same loaders the installed launcher apps run, on a small extension that needs no build.
+      - run: |
+          cp -R e2e/fixture "$RUNNER_TEMP/ext"
+          node "$RUNNER_TEMP/captcha-lab/src/chrome-pipe.ts" --check --extension "$RUNNER_TEMP/ext" --profile "$RUNNER_TEMP/p-chrome" | tee /dev/stderr | grep -q 'Loaded extension'
+          node "$RUNNER_TEMP/captcha-lab/src/bidi.ts" --check --binary /Applications/Firefox.app/Contents/MacOS/firefox --extension "$RUNNER_TEMP/ext" --profile "$RUNNER_TEMP/p-firefox" | tee /dev/stderr | grep -q 'Loaded extension'
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -145,7 +151,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: brew tap millertom/captcha-lab "$GITHUB_WORKSPACE" && brew trust millertom/captcha-lab
-      - run: brew style millertom/captcha-lab/captcha-lab
-      - run: brew install millertom/captcha-lab/captcha-lab
-      - run: brew test millertom/captcha-lab/captcha-lab
+      - run: brew tap zr-opensource/captcha-lab "$GITHUB_WORKSPACE" && brew trust zr-opensource/captcha-lab
+      - run: brew style zr-opensource/captcha-lab/captcha-lab
+      - run: brew install zr-opensource/captcha-lab/captcha-lab
+      - run: brew test zr-opensource/captcha-lab/captcha-lab
+  # The single check the organization's branch rules require.
+  ci:
+    if: always()
+    needs: [unit, typecheck, lint, browser, installer, homebrew]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # release/v1
+        with:
+          jobs: ${{ toJSON(needs) }}

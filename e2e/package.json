@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "wdio run wdio.conf.ts",
+    "test:computer": "for b in chrome iztok; do EXTENSIONS=captcha-solver-ex,local-captcha-solver CHECK_OPTIONS=1 BROWSER=$b wdio run wdio.conf.ts || exit 1; done",
     "test:installer": "playwright test",
     "test:safari-page": "playwright test -c safari",
     "typecheck": "tsc"
