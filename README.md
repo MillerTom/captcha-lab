@@ -1,6 +1,6 @@
 # captcha-lab
 
-[![test](https://github.com/MillerTom/captcha-lab/actions/workflows/test.yml/badge.svg)](https://github.com/MillerTom/captcha-lab/actions/workflows/test.yml)
+[![test](https://github.com/zr-opensource/captcha-lab/actions/workflows/test.yml/badge.svg)](https://github.com/zr-opensource/captcha-lab/actions/workflows/test.yml)
 
 **Status: early.** Extensions load in Chrome, Chromium, Firefox and Iztok. In Safari they load in automated tests only; none has been shown running on a page there. One local solver passes its own two sample images. No entry is confirmed to solve a real site's CAPTCHA.
 
@@ -96,15 +96,15 @@ for that access, so the test grants it by editing Safari's settings file, which 
 disposable GitHub-hosted Mac. Started by hand, it also loads the no-build extensions (loading only). `renovate` runs weekly and proposes pin updates. Checks on its pull requests wait
 until a maintainer approves them or closes and reopens the pull request. To release, set the version in `package.json` and push a matching `v*` tag.
 
-Verify a download: `gh attestation verify captcha-lab-<version>.zip -R MillerTom/captcha-lab`.
+Verify a download: `gh attestation verify captcha-lab-<version>.zip -R zr-opensource/captcha-lab`.
 
 ## Install and stay up to date (Homebrew)
 
 ```
-brew tap millertom/captcha-lab https://github.com/MillerTom/captcha-lab
-brew trust millertom/captcha-lab
-brew install --HEAD millertom/captcha-lab/captcha-lab
-brew services start millertom/captcha-lab/captcha-lab
+brew tap zr-opensource/captcha-lab https://github.com/zr-opensource/captcha-lab
+brew trust zr-opensource/captcha-lab
+brew install --HEAD zr-opensource/captcha-lab/captcha-lab
+brew services start zr-opensource/captcha-lab/captcha-lab
 ```
 
 The service runs hourly: it installs new commits on `main`, refreshes the installer app and upgrades the

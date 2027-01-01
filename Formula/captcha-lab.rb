@@ -1,10 +1,10 @@
 class CaptchaLab < Formula
   desc "Install and test open-source CAPTCHA-solver browser extensions"
-  homepage "https://github.com/MillerTom/captcha-lab"
-  url "https://github.com/MillerTom/captcha-lab/releases/download/v0.4.0/captcha-lab-0.4.0.tar.gz"
+  homepage "https://github.com/zr-opensource/captcha-lab"
+  url "https://github.com/zr-opensource/captcha-lab/releases/download/v0.4.0/captcha-lab-0.4.0.tar.gz"
   sha256 "5d5666d0542475606a91bb8709866068eedbff5d11fd3c431be12dc305ea09de"
   license "MIT"
-  head "https://github.com/MillerTom/captcha-lab.git", branch: "main"
+  head "https://github.com/zr-opensource/captcha-lab.git", branch: "main"
 
   depends_on :macos
   # Outside the default prefix there are no bottles, and Node would take hours to compile.
@@ -32,7 +32,7 @@ class CaptchaLab < Formula
   service do
     run ["/bin/sh", "-c",
          "#{HOMEBREW_PREFIX}/bin/brew update --quiet && " \
-         "#{HOMEBREW_PREFIX}/bin/brew upgrade --fetch-HEAD millertom/captcha-lab/captcha-lab && " \
+         "#{HOMEBREW_PREFIX}/bin/brew upgrade --fetch-HEAD zr-opensource/captcha-lab/captcha-lab && " \
          "/bin/sh #{opt_libexec}/scripts/make-installer-app.sh && " \
          "#{opt_bin}/captcha-lab upgrade"]
     run_type :interval
