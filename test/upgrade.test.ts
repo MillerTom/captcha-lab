@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'vitest';
 import { findEntry, loadCatalog } from '../src/catalog.ts';
-import { buildStamp, forget, installed, isCurrent, upgrade, type Result } from '../src/engine.ts';
+import { buildStamp, forget, installed, isCurrent, remove, upgrade, type Result } from '../src/engine.ts';
 import { makePaths } from '../src/paths.ts';
 
 function home(record?: object) {
@@ -27,6 +27,12 @@ test('upgrade reports a recorded extension that can no longer be installed', asy
   await upgrade((r) => results.push(r), paths);
   assert.equal(results.length, 1);
   assert.equal(results[0]!.ok, false);
+  done();
+});
+
+test('remove says so when nothing was installed', async () => {
+  const { paths, dir, done } = home();
+  assert.match((await remove('local-captcha-solver', paths, dir))[0]!, /was not installed/);
   done();
 });
 

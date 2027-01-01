@@ -13,18 +13,14 @@ Use it only on sites you own or are permitted to test, and for accessibility nee
 - Node 24 or later, then `npm ci --omit=dev --ignore-scripts` (installs Puppeteer, which loads the extensions).
 - git.
 - podman, with its machine running, for entries that need a build. Upstream build code runs only in a container, which does have network access.
-- The target browser. Firefox also needs `web-ext`; Safari needs Xcode.
+- The target browser. Safari needs Xcode.
 
 ## Use
 
+    node src/cli.ts gui            # pick browsers and extensions, press Install
     node src/cli.ts list
-    node src/cli.ts fetch buster
-    node src/cli.ts build buster --browser chromium
-    node src/cli.ts inspect buster --browser chromium
-    node src/cli.ts install buster --browser chromium          # prints the steps
-    node src/cli.ts install buster --browser chromium --run    # runs the command steps
-    node src/cli.ts launch buster --browser chromium --run
-    node src/cli.ts remove buster --browser chromium --run
+    node src/cli.ts upgrade
+    node src/cli.ts remove <id>
 
 State lives in `~/.captcha-lab` (override with `CAPTCHA_LAB_HOME`). `remove` leaves the fetched source in `sources/`.
 
@@ -38,7 +34,7 @@ Safari cannot be isolated: the extension goes into your own Safari.
 
 ## Trust
 
-The extensions are third-party code. Each is pinned to one commit, but a pin is not a review. Some ask for access to all sites, carry prebuilt binaries or models, or send page content to a paid service. Read the `inspect` report before installing, and do not log in to anything personal in these profiles. `inspect` reads the manifest and file list only; it does not audit code.
+The extensions are third-party code. Each is pinned to one commit, but a pin is not a review. Some ask for access to all sites, carry prebuilt binaries or models, or send page content to a paid service. The installer says when one can read every site. Do not log in to anything personal in these profiles. Nothing here audits their code.
 
 Some builds download packages or binaries at build time, so a pinned commit does not make a build reproducible.
 
@@ -46,7 +42,7 @@ Some builds download packages or binaries at build time, so a pinned commit does
 
 Add it to `catalog.json` with a full commit SHA, then run `npm test`. A target's `dir` is the folder holding `manifest.json`; with `build`, the commands run in a container at the source root first.
 
-Safari: `install --run` can turn on "Allow unsigned extensions" with `scripts/safari-allow-unsigned.applescript`. It needs Accessibility access and an English Safari. Safari may ask for your password; the script never reads it. The setting resets when Safari quits. You tick each extension yourself.
+Safari: you can turn on "Allow unsigned extensions" with `scripts/safari-allow-unsigned.applescript`. It needs Accessibility access and an English Safari. Safari may ask for your password; the script never reads it. The setting resets when Safari quits. You tick each extension yourself.
 
 Chrome: `src/chrome-pipe.ts` loads the extension into regular Google Chrome over its debugging pipe, in a dedicated profile. The command stays in the foreground until you quit that Chrome, and the extension is loaded again on each launch.
 

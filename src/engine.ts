@@ -1,19 +1,19 @@
 // What the graphical installer does: list what can be installed, build it, and write launchers.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import type { Area, Extra, Values } from './adapt.ts';
-import { getAdapter } from './adapters/index.ts';
 import { binaryFor, NAMES } from './browsers.ts';
 import { buildTarget } from './build.ts';
 import { findEntry, loadCatalog } from './catalog.ts';
 import { fetchSource } from './fetch.ts';
-import { inspect, readManifest } from './inspect.ts';
+import { blocker, readManifest, readsAllSites } from './manifest.ts';
 import { makePaths } from './paths.ts';
+import { safariCommands, safariDir } from './safari.ts';
 import { BROWSERS, type Browser, type Entry, type Paths } from './types.ts';
 
 const exec = promisify(execFile);
@@ -102,11 +102,7 @@ export async function prepare(e: Entry, b: Browser, raw: Record<string, unknown>
 }
 
 async function installSafari(e: Entry, p: Paths): Promise<string> {
-  // The adapter's build steps, without the interactive ones: the person turns the extension on.
-  for (const step of getAdapter('safari').install(e, p)) {
-    if (!step.command || step.command.file.endsWith('osascript')) continue;
-    await exec(step.command.file, step.command.args, { maxBuffer: 64 * 1024 * 1024 });
-  }
+  for (const [file, args] of safariCommands(e, p)) await exec(file, args, { maxBuffer: 64 * 1024 * 1024 });
   return `Built. In Safari, turn on Developer > Allow unsigned extensions, then tick it under Settings > Extensions.`;
 }
 
@@ -160,6 +156,24 @@ export async function upgrade(progress: (r: Result) => void, p: Paths = makePath
   }
 }
 
+/** Takes an extension out of every browser it was installed in, and rewrites their launchers. */
+export async function remove(id: string, p: Paths = makePaths(), appsDir = join(homedir(), 'Applications', 'CAPTCHA Lab')): Promise<string[]> {
+  const e = findEntry(loadCatalog(), id);
+  const done: string[] = [];
+  for (const b of BROWSERS) {
+    if (!installed(p)[b]?.[id]) continue;
+    forget(b, id, p);
+    rmSync(p.output(e, b), { recursive: true, force: true });
+    rmSync(join(p.home, 'stamps', `${b}-${id}`), { force: true });
+    const left = Object.keys(installed(p)[b] ?? {});
+    if (b === 'safari') rmSync(safariDir(e, p), { recursive: true, force: true });
+    else if (left.length && binaryFor(b)) await writeLauncher(b, left, p, appsDir);
+    else rmSync(join(appsDir, `${NAMES[b]} with CAPTCHA Lab.app`), { recursive: true, force: true });
+    done.push(`Removed ${id} from ${NAMES[b]}.${b === 'safari' ? ' Also untick it in Safari > Settings > Extensions.' : ''}`);
+  }
+  return done.length ? done : [`${id} was not installed by the installer.`];
+}
+
 export async function install(request: Request, progress: (r: Result) => void, p: Paths = makePaths(), appsDir = join(homedir(), 'Applications', 'CAPTCHA Lab')): Promise<void> {
   const catalog = loadCatalog();
   for (const b of request.browsers) {
@@ -170,9 +184,10 @@ export async function install(request: Request, progress: (r: Result) => void, p
         const e = findEntry(catalog, id);
         if (b !== 'safari' && !binaryFor(b)) throw new Error(`${NAMES[b]} is not installed`);
         const output = await prepare(e, b, raw, p);
-        const blocker = getAdapter(b).blocker(readManifest(output)!);
-        if (blocker) throw new Error(blocker);
-        const access = inspect(output).allSites.length ? ' It can read every site you visit in this browser.' : '';
+        const manifest = readManifest(output);
+        const reason = blocker(b, manifest);
+        if (reason) throw new Error(reason);
+        const access = readsAllSites(manifest) ? ' It can read every site you visit in this browser.' : '';
         const message = b === 'safari' ? await installSafari(e, p) : 'Built.';
         done.push(id);
         const all = installed(p);

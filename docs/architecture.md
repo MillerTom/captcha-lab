@@ -1,16 +1,17 @@
 # Architecture
 
-    catalog.json -> fetch -> inspect -> build -> install -> launch
+    catalog.json -> fetch -> build -> install -> launch
 
 | Part | File |
 |---|---|
 | Shared types | src/types.ts |
 | Catalog validation | src/catalog.ts |
 | Fetch a pinned commit | src/fetch.ts |
-| Permission and binary report | src/inspect.ts |
+| Install, upgrade, remove | src/engine.ts |
+| Manifest checks | src/manifest.ts |
 | Sandboxed build | src/build.ts |
-| Per-browser plans | src/adapters/ |
-| Chrome loader | src/chrome-pipe.ts |
+| Safari packaging (Apple tools) | src/safari.ts |
+| Browser loaders (Puppeteer) | src/chrome-pipe.ts, src/bidi.ts |
 | Command line | src/cli.ts |
 | Extension tests (WebdriverIO) | e2e/specs |
 | Update review | renovate.json, .github/workflows/renovate.yml |

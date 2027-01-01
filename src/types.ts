@@ -31,16 +31,3 @@ export interface Paths {
   output(e: Entry, b: Browser): string;        // home/extensions/<id>/<browser>  (ready to load)
   profile(e: Entry, b: Browser): string;       // home/profiles/<id>/<browser>
 }
-
-export interface Command { file: string; args: string[] }
-export interface Step { description: string; command?: Command; manual?: string }
-
-export interface Adapter {
-  browser: Browser;
-  /** Why this extension cannot be installed here, or null. manifest is the parsed manifest.json. */
-  blocker(manifest: Record<string, unknown>): string | null;
-  /** Pure planning: return steps, run nothing. */
-  install(e: Entry, p: Paths): Step[];
-  launch(e: Entry, p: Paths): Step[];
-  remove(e: Entry, p: Paths): Step[];
-}
