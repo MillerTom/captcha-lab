@@ -4,7 +4,8 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
   timeout: 12 * 60_000,
-  retries: 1,
+  // Safari's settings window sometimes does not respond in time.
+  retries: 2,
   workers: 1,
   reporter: [['list'], ['junit', { outputFile: '../../reports/safari-page.xml' }]],
 });

@@ -95,8 +95,9 @@ Loading and stored options are tested. **Whether an extension solves a CAPTCHA i
 | Releases | GitHub Actions: zip, `SHA256SUMS`, build provenance, generated notes |
 
 `test` runs on every push and pull request. `extensions` (manual) builds each third-party entry and tests it.
-`safari` (manual) loads the no-build extensions into Safari on a GitHub Mac; Safari gives automation no way to grant
-site access, so nothing is checked on a page there. `upstream updates` runs weekly and keeps one issue open while
+`safari` checks that the installed test extension runs on a local page in real Safari. Safari normally asks a person
+for that access, so the test grants it by editing Safari's settings file, which it refuses to do anywhere but a
+disposable GitHub-hosted Mac. Started by hand, it also loads the no-build extensions (loading only). `upstream updates` runs weekly and keeps one issue open while
 pins are behind. To release, set the version in `package.json` and push a matching `v*` tag.
 
 Verify a download: `gh attestation verify captcha-lab-<version>.zip -R MillerTom/captcha-lab`.

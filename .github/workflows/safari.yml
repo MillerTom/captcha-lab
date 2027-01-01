@@ -2,11 +2,16 @@ name: safari
 # load: loads the no-build extensions into real Safari. page: the test extension runs on a local page.
 # Both run on throwaway GitHub Macs. Third-party code in `load`: manual only.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  safari:
+  load:
+    # Third-party code, so only when asked for.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 30
     steps:
