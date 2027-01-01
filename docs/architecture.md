@@ -13,4 +13,4 @@
 | Chrome loader | src/chrome-pipe.ts |
 | Command line | src/cli.ts |
 | Extension tests (WebdriverIO) | e2e/specs |
-| Update review | src/updates.ts |
+| Update review | renovate.json, .github/workflows/renovate.yml |

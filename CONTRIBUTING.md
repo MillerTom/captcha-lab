@@ -23,7 +23,7 @@ Browser tests live in `e2e/` and have their own package (see the README).
 - Link to the source. Never copy third-party code into this repository.
 - Pin a full commit SHA and record the license (`none` if there is none).
 - Mark a browser `works` only if you ran it there; say how in the pull request.
-- When moving a pin, read the upstream diff and note any new permissions (`node src/updates.ts`).
+- When moving a pin, read the upstream diff and note any new permissions.
 
 ## Scope
 
