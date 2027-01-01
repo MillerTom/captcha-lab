@@ -19,7 +19,7 @@ const exec = promisify(execFile);
 const src = (name: string) => fileURLToPath(new URL(name, import.meta.url));
 
 export interface Field { key: string; type: 'boolean' | 'string' | 'number' | 'select'; label: string; default: unknown; choices?: unknown[]; secret?: boolean }
-export interface Options extends Extra { area: Area; fields: Field[]; note?: string; warning?: string }
+export interface Options extends Extra { area: Area; fields: Field[]; note?: string; warning?: string; automatic?: { values: Values; grant?: string[] } }
 
 export function optionsFor(id: string): Options {
   const file = src(`../options/${id}.json`);
@@ -74,6 +74,16 @@ export function state() {
 
 export interface Request { browsers: Browser[]; extensions: Record<string, Record<string, unknown>> }
 export interface Result { browser: Browser; id: string; ok: boolean; message: string }
+
+/** Fetches and builds one extension with the chosen options. Automatic solving is on unless turned off. */
+export async function prepare(e: Entry, b: Browser, raw: Record<string, unknown>, p: Paths): Promise<string> {
+  const options = optionsFor(e.id);
+  const { automatic = true, ...chosen } = checkValues(options, raw);
+  // Never in Safari: that is the person's everyday browser, not a separate profile.
+  const auto = automatic && b !== 'safari' ? options.automatic : undefined;
+  await fetchSource(e, p);
+  return buildTarget(e, b, p, { area: options.area, values: { ...auto?.values, ...chosen }, extra: { ...options, grant: auto?.grant } });
+}
 
 async function installSafari(e: Entry, p: Paths): Promise<string> {
   // The adapter's build steps, without the interactive ones: the person turns the extension on.
@@ -143,9 +153,7 @@ export async function install(request: Request, progress: (r: Result) => void, p
       try {
         const e = findEntry(catalog, id);
         if (b !== 'safari' && !binaryFor(b)) throw new Error(`${NAMES[b]} is not installed`);
-        const options = optionsFor(id);
-        await fetchSource(e, p);
-        const output = await buildTarget(e, b, p, { area: options.area, values: checkValues(options, raw), extra: options });
+        const output = await prepare(e, b, raw, p);
         const blocker = getAdapter(b).blocker(readManifest(output)!);
         if (blocker) throw new Error(blocker);
         const access = inspect(output).allSites.length ? ' It can read every site you visit in this browser.' : '';

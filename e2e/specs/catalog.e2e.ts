@@ -57,7 +57,9 @@ describe(`catalog extensions in ${browserName}`, () => {
   }
 
   for (const entry of entries) {
-    const options = optionsFor(entry.id);
+    const all = optionsFor(entry.id);
+    // `automatic` is the installer's own switch, not something the extension stores.
+    const options = { ...all, fields: all.fields.filter((f) => f.key !== 'automatic') };
     const check = Boolean(process.env.CHECK_OPTIONS) && target !== 'safari' && options.fields.length > 0;
     const values = Object.fromEntries(options.fields.map((f) => [f.key, testValue(f)]));
 

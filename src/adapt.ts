@@ -8,7 +8,7 @@ import type { Browser } from './types.ts';
 export type Area = 'local' | 'sync' | 'localStorage' | 'none';
 export type Values = Record<string, string | number | boolean>;
 /** companions: values an extension requires beside a preset one. after: a key its first run writes. */
-export interface Extra { companions?: Record<string, unknown>; after?: string }
+export interface Extra { companions?: Record<string, unknown>; after?: string; grant?: string[] }
 
 type Manifest = Record<string, any>;
 
@@ -98,6 +98,12 @@ export function adapt(dir: string, id: string, browser: Browser, area: Area = 'n
   if (browser === 'safari' && !manifest.description) {
     manifest.description = manifest.name ?? id;
     changes.push('added the missing description');
+  }
+
+  // Site access the person asked for by choosing automatic solving.
+  if (extra.grant?.length) {
+    manifest.host_permissions = [...new Set([...(manifest.host_permissions ?? []), ...extra.grant])];
+    changes.push(`granted access to ${extra.grant.join(', ')}`);
   }
 
   if (area !== 'none' && Object.keys(values).length) {

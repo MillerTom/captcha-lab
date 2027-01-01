@@ -3,6 +3,12 @@
   "area": "local",
   "fields": [
     {
+      "key": "automatic",
+      "type": "boolean",
+      "label": "Solve automatically",
+      "default": true
+    },
+    {
       "key": "autoSolve",
       "type": "boolean",
       "label": "Solve automatically",
@@ -59,5 +65,10 @@
       "evidence": "chromium/options.js:131"
     }
   ],
-  "note": "Evidence is from the chromium folder; the firefox folder reads the same keys."
+  "note": "Evidence is from the chromium folder; the firefox folder reads the same keys.",
+  "automatic": {
+    "values": {
+      "autoSolve": true
+    }
+  }
 }
