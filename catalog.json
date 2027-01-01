@@ -160,7 +160,7 @@
     {
       "id": "hellproxy",
       "repo": "vrushal09/hellProxy-captcha-solver",
-      "commit": "f14557983003c86ff7b27eee6e927f33de95fa06",
+      "commit": "d16a46307481076175aa6fdba430312c34abe574",
       "license": "MIT",
       "solving": "local",
       "targets": {
