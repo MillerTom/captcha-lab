@@ -12,10 +12,13 @@ class CaptchaLab < Formula
   depends_on "node" if Homebrew.default_prefix?
 
   def install
-    # Puppeteer, from the lockfile. Without Homebrew's Node, use the npm already installed.
-    npm = which("npm") || which("npm", ORIGINAL_PATHS)
-    ENV.append_path "PATH", npm.dirname
-    system npm, "ci", "--omit=dev", "--ignore-scripts"
+    # Puppeteer, from the lockfile (releases up to 0.4.0 have neither). Without Homebrew's Node, use the
+    # npm already installed.
+    if (buildpath/"package-lock.json").exist?
+      npm = which("npm") || which("npm", ORIGINAL_PATHS)
+      ENV.append_path "PATH", npm.dirname
+      system npm, "ci", "--omit=dev", "--ignore-scripts"
+    end
     libexec.install Dir["*"]
     (bin/"captcha-lab").write <<~SH
       #!/bin/sh
