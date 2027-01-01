@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node", "mocha", "@wdio/globals/types", "expect-webdriverio"]
   },
-  "include": ["wdio.conf.ts", "playwright.config.ts", "specs", "installer"]
+  "include": ["wdio.conf.ts", "playwright.config.ts", "specs", "installer", "safari"]
 }
