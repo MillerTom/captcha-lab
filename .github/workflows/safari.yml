@@ -44,6 +44,8 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
         working-directory: e2e
+      # The packaging tool the product calls ships with Xcode 26; the runner's default is older.
+      - run: sudo xcode-select -s "$(find /Applications -maxdepth 1 -name 'Xcode_26*.app' | sort -V | tail -1)"
       - run: npm run test:safari-page
         working-directory: e2e
       - if: ${{ !cancelled() }}
