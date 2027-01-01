@@ -107,6 +107,33 @@ async function writeLauncher(b: Browser, ids: string[], p: Paths, appsDir: strin
   return app;
 }
 
+type Installed = Partial<Record<Browser, Request['extensions']>>;
+const record = (p: Paths) => join(p.home, 'installed.json');
+
+export function installed(p: Paths = makePaths()): Installed {
+  return existsSync(record(p)) ? JSON.parse(readFileSync(record(p), 'utf8')) : {};
+}
+
+// Option values can include API keys, so only the owner may read the file.
+function save(p: Paths, all: Installed): void {
+  mkdirSync(p.home, { recursive: true });
+  writeFileSync(record(p), JSON.stringify(all, null, 2), { mode: 0o600 });
+}
+
+export function forget(b: Browser, id: string, p: Paths = makePaths()): void {
+  const all = installed(p);
+  if (!all[b]?.[id]) return;
+  delete all[b][id];
+  save(p, all);
+}
+
+/** Reinstall everything recorded, with the same options, from this version's pinned commits. */
+export async function upgrade(progress: (r: Result) => void, p: Paths = makePaths(), appsDir?: string): Promise<void> {
+  for (const [b, extensions] of Object.entries(installed(p))) {
+    if (Object.keys(extensions).length) await install({ browsers: [b as Browser], extensions }, progress, p, appsDir);
+  }
+}
+
 export async function install(request: Request, progress: (r: Result) => void, p: Paths = makePaths(), appsDir = join(homedir(), 'Applications', 'CAPTCHA Lab')): Promise<void> {
   const catalog = loadCatalog();
   for (const b of request.browsers) {
@@ -124,6 +151,9 @@ export async function install(request: Request, progress: (r: Result) => void, p
         const access = inspect(output).allSites.length ? ' It can read every site you visit in this browser.' : '';
         const message = b === 'safari' ? await installSafari(e, p) : 'Built.';
         done.push(id);
+        const all = installed(p);
+        all[b] = { ...all[b], [id]: raw };
+        save(p, all);
         progress({ browser: b, id, ok: true, message: message + access });
       } catch (error) {
         progress({ browser: b, id, ok: false, message: (error as Error).message.slice(-600) });

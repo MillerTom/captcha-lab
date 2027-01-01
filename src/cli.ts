@@ -2,10 +2,12 @@
 import { spawn } from 'node:child_process';
 import { existsSync, realpathSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { getAdapter } from './adapters/index.ts';
 import { buildTarget } from './build.ts';
+import { forget, upgrade } from './engine.ts';
 import { findEntry, loadCatalog } from './catalog.ts';
 import { fetchSource } from './fetch.ts';
 import { inspect, readManifest, type Report } from './inspect.ts';
@@ -14,6 +16,8 @@ import { BROWSERS, type Browser, type Catalog, type Command, type Entry, type Pa
 
 const USAGE = `usage: captcha-lab <command>
   list
+  gui                                    open the graphical installer
+  upgrade                                reinstall what the installer set up, at this version's pins
   fetch <id>                             download the pinned source
   inspect <id> [--browser b]             report permissions and bundled binaries
   build <id> --browser b                 fetch, then produce a loadable extension
@@ -147,6 +151,17 @@ export async function main(argv: string[], overrides: Partial<Deps> = {}): Promi
   const { out, paths, catalog } = deps;
   const [command, id, ...extra] = positionals;
   if (values.help || command === undefined) return out(USAGE);
+  if (command === 'gui' || command === 'upgrade') {
+    if (id !== undefined) throw new Error(`too many arguments\n${USAGE}`);
+    if (command === 'gui') return deps.run({ file: process.execPath, args: [fileURLToPath(new URL('./gui/server.ts', import.meta.url))] });
+    const failed: string[] = [];
+    await upgrade((r) => {
+      out(`${r.ok ? 'ok    ' : 'FAILED'} ${r.browser} ${r.id} ${clean(r.message)}`);
+      if (!r.ok) failed.push(`${r.browser} ${r.id}`);
+    }, paths);
+    if (failed.length) throw new Error(`could not upgrade: ${failed.join(', ')}`);
+    return;
+  }
   if (!['list', 'fetch', 'inspect', 'build', 'install', 'launch', 'remove'].includes(command)) {
     throw new Error(`unknown command: ${command}\n${USAGE}`);
   }
@@ -171,7 +186,11 @@ export async function main(argv: string[], overrides: Partial<Deps> = {}): Promi
   if (browser === undefined) throw new Error(`${command} needs --browser (${BROWSERS.join(', ')})`);
   const adapter = deps.getAdapter(browser);
   // remove must work even for an entry whose targets have since changed.
-  if (command === 'remove') return runSteps(adapter.remove(e, paths), values.run, deps);
+  if (command === 'remove') {
+    await runSteps(adapter.remove(e, paths), values.run, deps);
+    if (values.run) forget(browser, e.id, paths);
+    return;
+  }
 
   const target = targetOf(e, browser);
   if (target.support !== 'works') out(`support for ${browser} is "${target.support}"${target.support === 'needs-port' ? ': expect it not to work as published' : ''}`);
