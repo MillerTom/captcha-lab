@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommitsDisabled"],
+  "enabledManagers": ["custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Pinned upstream commit of each cataloged extension. Dependabot covers npm and Actions.",
+      "managerFilePatterns": ["/^catalog\\.json$/"],
+      "matchStrings": ["\"repo\": \"(?<depName>[^\"]+)\",\\s*\"commit\": \"(?<currentDigest>[0-9a-f]{40})\""],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchFileNames": ["catalog.json"],
+      "addLabels": ["catalog"],
+      "automerge": false,
+      "prBodyNotes": ["Read the upstream diff before merging, including any new browser permissions in the manifest. Then run the `extensions` workflow for this entry."]
+    }
+  ]
+}
