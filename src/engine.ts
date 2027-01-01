@@ -200,7 +200,7 @@ export async function install(request: Request, progress: (r: Result) => void, p
       }
     }
     if (b !== 'safari' && done.length) {
-      const app = await writeLauncher(b, done, p, appsDir);
+      const app = await writeLauncher(b, Object.keys(installed(p)[b] ?? {}), p, appsDir);
       progress({ browser: b, id: '', ok: true, message: `Open "${app}" to start ${NAMES[b]} with ${done.length} extension(s).` });
     }
   }
