@@ -6,13 +6,17 @@ class CaptchaLab < Formula
   license "MIT"
 
   depends_on :macos
-  depends_on "node"
+  # Outside the default prefix there are no bottles, and Node would take hours to compile.
+  # Such installs use the Node 24 or later already on PATH.
+  depends_on "node" if Homebrew.default_prefix?
 
   def install
     libexec.install Dir["*"]
     (bin/"captcha-lab").write <<~SH
       #!/bin/sh
-      exec "#{formula_opt_bin("node")}/node" "#{opt_libexec}/src/cli.ts" "$@"
+      node="#{formula_opt_bin("node")}/node"
+      [ -x "$node" ] || node=node
+      exec "$node" "#{opt_libexec}/src/cli.ts" "$@"
     SH
   end
 
@@ -24,7 +28,7 @@ class CaptchaLab < Formula
          "#{opt_bin}/captcha-lab upgrade"]
     run_type :interval
     interval 86_400
-    environment_variables PATH: std_service_path_env
+    environment_variables PATH: "#{std_service_path_env}:/run/current-system/sw/bin"
     log_path var/"log/captcha-lab.log"
     error_log_path var/"log/captcha-lab.log"
   end
