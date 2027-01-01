@@ -1,5 +1,6 @@
 // What the graphical installer does: list what can be installed, build it, and write launchers.
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -75,14 +76,29 @@ export function state() {
 export interface Request { browsers: Browser[]; extensions: Record<string, Record<string, unknown>> }
 export interface Result { browser: Browser; id: string; ok: boolean; message: string }
 
+/** Everything a built copy depends on, so an unchanged one is not built again. */
+export function buildStamp(e: Entry, b: Browser, raw: Record<string, unknown>): string {
+  const code = ['./adapt.ts', './build.ts'].map((file) => readFileSync(src(file), 'utf8'));
+  return createHash('sha256').update(JSON.stringify([e.commit, e.targets[b], optionsFor(e.id), raw, code])).digest('hex');
+}
+
+export function isCurrent(e: Entry, b: Browser, raw: Record<string, unknown>, p: Paths): boolean {
+  const file = join(p.home, 'stamps', `${b}-${e.id}`);
+  return existsSync(join(p.output(e, b), 'manifest.json')) && existsSync(file) && readFileSync(file, 'utf8') === buildStamp(e, b, raw);
+}
+
 /** Fetches and builds one extension with the chosen options. Automatic solving is on unless turned off. */
 export async function prepare(e: Entry, b: Browser, raw: Record<string, unknown>, p: Paths): Promise<string> {
   const options = optionsFor(e.id);
   const { automatic = true, ...chosen } = checkValues(options, raw);
   // Never in Safari: that is the person's everyday browser, not a separate profile.
   const auto = automatic && b !== 'safari' ? options.automatic : undefined;
+  if (isCurrent(e, b, raw, p)) return p.output(e, b);
   await fetchSource(e, p);
-  return buildTarget(e, b, p, { area: options.area, values: { ...auto?.values, ...chosen }, extra: { ...options, grant: auto?.grant } });
+  const output = await buildTarget(e, b, p, { area: options.area, values: { ...auto?.values, ...chosen }, extra: { ...options, grant: auto?.grant } });
+  mkdirSync(join(p.home, 'stamps'), { recursive: true });
+  writeFileSync(join(p.home, 'stamps', `${b}-${e.id}`), buildStamp(e, b, raw));
+  return output;
 }
 
 async function installSafari(e: Entry, p: Paths): Promise<string> {
