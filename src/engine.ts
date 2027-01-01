@@ -67,6 +67,7 @@ export function state() {
     extensions: loadCatalog().entries.map((e) => ({
       id: e.id, repo: e.repo, license: e.license, solving: e.solving, notes: e.notes ?? '',
       needsBuild: Object.values(e.targets).some((t) => t.build),
+      installedIn: BROWSERS.filter((b) => installed()[b]?.[e.id]),
       support: Object.fromEntries(BROWSERS.map((b) => [b, e.targets[b]?.support ?? 'unsupported'])),
       options: optionsFor(e.id),
     })).filter((e) => Object.values(e.support).some((s) => s !== 'unsupported')),

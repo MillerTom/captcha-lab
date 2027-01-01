@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { install, state } from '../engine.ts';
+import { install, remove, state } from '../engine.ts';
 
-export function start(token = randomBytes(24).toString('hex'), run = install) {
+export function start(token = randomBytes(24).toString('hex'), run = install, uninstall = remove) {
   let busy = false;
   const page = readFileSync(fileURLToPath(new URL('./page.html', import.meta.url)), 'utf8');
   const allowed = (req: IncomingMessage) => {
@@ -40,6 +40,20 @@ export function start(token = randomBytes(24).toString('hex'), run = install) {
           busy = false;
         }
         return res.end();
+      }
+      if (req.method === 'POST' && req.url === '/api/remove') {
+        if (busy) return reply(409, 'text/plain', 'an install is already running');
+        let body = '';
+        for await (const chunk of req) {
+          body += chunk;
+          if (body.length > 1000) return reply(413, 'text/plain', 'too large');
+        }
+        busy = true;
+        try {
+          return reply(200, 'application/json', JSON.stringify(await uninstall(String(JSON.parse(body).id))));
+        } finally {
+          busy = false;
+        }
       }
       reply(404, 'text/plain', 'not found');
     } catch (error) {

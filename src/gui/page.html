@@ -7,6 +7,7 @@
   body { font: 15px/1.45 -apple-system, sans-serif; max-width: 820px; margin: 0 auto; padding: 24px; }
   h1 { font-size: 22px } h2 { font-size: 16px; margin-top: 28px }
   .row { border-top: 1px solid #8884; padding: 8px 0 }
+  .installed { margin: 4px 0 0 26px; font-size: 13px } .installed button { padding: 2px 10px }
   .meta, .note { opacity: .7; font-size: 13px }
   .options { margin: 6px 0 0 26px; display: grid; grid-template-columns: max-content 1fr; gap: 4px 10px; align-items: center }
   .options[hidden] { display: none }
@@ -58,6 +59,27 @@ function render() {
   }
 }
 
+/** What is already installed, with the button that takes it out again. */
+function removal(e) {
+  const names = e.installedIn.map((id) => data.browsers.find((b) => b.id === id).name).join(', ');
+  const button = el('button', { type: 'button', textContent: 'Remove' });
+  const line = el('div', { className: 'installed' }, `Installed in ${names} `, button);
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    const log = document.getElementById('log');
+    try {
+      const res = await api('/api/remove', { method: 'POST', body: JSON.stringify({ id: e.id }) });
+      if (!res.ok) throw new Error(await res.text());
+      log.replaceChildren(...(await res.json()).map((text) => el('div', { textContent: text })));
+      line.remove();
+    } catch (error) {
+      log.replaceChildren(el('div', { className: 'bad', textContent: error.message }));
+      button.disabled = false;
+    }
+  });
+  return line;
+}
+
 async function load() {
   const res = await api('/api/state');
   if (!res.ok) { document.body.replaceChildren('Open this page with the address the installer printed.'); return; }
@@ -83,6 +105,7 @@ async function load() {
     box.addEventListener('change', () => { options.hidden = !box.checked; });
     const row = el('div', { className: 'row' }, el('label', {}, box, ' ', el('strong', { textContent: e.id }), ` ${e.repo}`), el('div', { className: 'meta' }), ...(e.options.warning ? [el('div', { className: 'bad', textContent: `Warning: ${e.options.warning}` })] : []), options);
     row.dataset.ext = e.id;
+    if (e.installedIn.length) row.append(removal(e));
     document.getElementById('extensions').append(row);
   }
   render();

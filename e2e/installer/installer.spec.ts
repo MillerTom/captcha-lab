@@ -39,6 +39,20 @@ test('installs two extensions into Chrome and Firefox', async ({ page }) => {
   }
 });
 
+test('shows what is installed and removes it', async ({ page }) => {
+  await page.goto(url);
+  const row = page.locator('[data-ext="capguru"]');
+  await row.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.locator('#log')).toContainText('Removed capguru from Google Chrome.');
+  await expect(row.locator('.installed')).toHaveCount(0);
+
+  // Put it back: the later browser checks load both.
+  for (const id of ids) await page.locator(`[data-ext="${id}"] > label input`).check();
+  await page.getByRole('button', { name: 'Install selected' }).click();
+  await expect(page.locator('#log')).toContainText('Finished.', { timeout: 200_000 });
+  await expect(page.locator('#log .bad')).toHaveCount(0);
+});
+
 test('refuses to install with nothing selected', async ({ page }) => {
   await page.goto(url);
   await page.getByRole('button', { name: 'Install selected' }).click();
