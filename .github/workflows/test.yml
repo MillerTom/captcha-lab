@@ -146,6 +146,6 @@ jobs:
         with:
           persist-credentials: false
       - run: brew tap millertom/captcha-lab "$GITHUB_WORKSPACE" && brew trust millertom/captcha-lab
-      - run: brew style millertom/captcha-lab
+      - run: brew style millertom/captcha-lab/captcha-lab
       - run: brew install millertom/captcha-lab/captcha-lab
       - run: brew test millertom/captcha-lab/captcha-lab
