@@ -473,7 +473,7 @@
     {
       "id": "anticaptcha-extension",
       "repo": "stufently/anticaptcha-extension",
-      "commit": "54cdac2024518f057a0aed5168337aab7b5e31ff",
+      "commit": "4edb7dfe7f38739a2f2597d3ebd1e02838a40d74",
       "license": "MIT",
       "solving": "other",
       "targets": {
