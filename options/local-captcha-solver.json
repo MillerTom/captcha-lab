@@ -3,6 +3,12 @@
   "area": "local",
   "fields": [
     {
+      "key": "automatic",
+      "type": "boolean",
+      "label": "Solve automatically (lets it read every page in the CAPTCHA Lab browser)",
+      "default": true
+    },
+    {
       "key": "captcha-settings.accessMode",
       "type": "select",
       "label": "Sites for image captchas",
@@ -102,5 +108,14 @@
     "captcha-settings.version": 12,
     "captcha-settings.disabledHosts": [],
     "captcha-settings.selectedSites": []
+  },
+  "automatic": {
+    "values": {
+      "captcha-settings.accessMode": "all",
+      "captcha-settings.autoFill": true
+    },
+    "grant": [
+      "<all_urls>"
+    ]
   }
 }

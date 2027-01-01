@@ -49,3 +49,9 @@ test('the seed writes nested keys once and keeps sibling values', async () => {
   await new Promise((done) => setImmediate(done));
   assert.equal(stored.settings.apiKey, 'changed by the user');
 });
+
+test('grants only the site access that was asked for', () => {
+  const dir = extension({ manifest_version: 3, name: 'x', version: '1', host_permissions: ['https://a.test/*'] });
+  adapt(dir, 'x', 'chrome', 'none', {}, { grant: ['<all_urls>'] });
+  assert.deepEqual(read(dir).host_permissions, ['https://a.test/*', '<all_urls>']);
+});

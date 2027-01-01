@@ -1,15 +1,12 @@
 // Does the local solver actually solve? Serves the solver's own two sample CAPTCHAs from this machine.
 // Runs only when EXTENSIONS includes local-captcha-solver.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { basename, join } from 'node:path';
 import { browser, expect } from '@wdio/globals';
-import { adapt } from '../../src/adapt.ts';
-import { buildTarget } from '../../src/build.ts';
 import { findEntry, loadCatalog } from '../../src/catalog.ts';
-import { optionsFor } from '../../src/engine.ts';
-import { fetchSource } from '../../src/fetch.ts';
+import { prepare } from '../../src/engine.ts';
 import { makePaths } from '../../src/paths.ts';
 import type { Browser } from '../../src/types.ts';
 import { browserName } from '../wdio.conf.ts';
@@ -33,15 +30,10 @@ const run = process.env.EXTENSIONS?.split(',').includes(ID) && browserName !== '
 
   it('reads both sample images', async function () {
     this.timeout(25 * 60_000); // includes the build
-    source = await fetchSource(entry, paths);
-    const dir = await buildTarget(entry, (browserName === 'firefox-nightly' ? 'firefox' : browserName) as Browser, paths);
-    const file = join(dir, 'manifest.json');
-    const manifest = JSON.parse(readFileSync(file, 'utf8'));
-    // Test copy only: in normal use the person grants site access, which no script may do.
-    manifest.host_permissions = ['<all_urls>'];
-    writeFileSync(file, JSON.stringify(manifest));
-    const options = optionsFor(ID);
-    adapt(dir, ID, (browserName === 'firefox-nightly' ? 'firefox' : browserName) as Browser, options.area, { 'captcha-settings.accessMode': 'all', 'captcha-settings.autoFill': true }, options);
+    // The same preparation the installer does, with its default settings: no test-only grants.
+    const target = (browserName === 'firefox-nightly' ? 'firefox' : browserName) as Browser;
+    const dir = await prepare(entry, target, {}, paths);
+    source = paths.source(entry);
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
 
     await browser.installExtension(dir);
