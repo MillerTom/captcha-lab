@@ -4,6 +4,7 @@ class CaptchaLab < Formula
   url "https://github.com/MillerTom/captcha-lab/releases/download/v0.4.0/captcha-lab-0.4.0.tar.gz"
   sha256 "5d5666d0542475606a91bb8709866068eedbff5d11fd3c431be12dc305ea09de"
   license "MIT"
+  head "https://github.com/MillerTom/captcha-lab.git", branch: "main"
 
   depends_on :macos
   # Outside the default prefix there are no bottles, and Node would take hours to compile.
@@ -20,14 +21,15 @@ class CaptchaLab < Formula
     SH
   end
 
-  # Once a day: fetch the latest release, then reinstall the chosen extensions from it.
+  # Hourly: upgrade (--HEAD installs follow main), refresh the installer app and the chosen extensions.
   service do
     run ["/bin/sh", "-c",
          "#{HOMEBREW_PREFIX}/bin/brew update --quiet && " \
-         "#{HOMEBREW_PREFIX}/bin/brew upgrade millertom/captcha-lab/captcha-lab && " \
+         "#{HOMEBREW_PREFIX}/bin/brew upgrade --fetch-HEAD millertom/captcha-lab/captcha-lab && " \
+         "/bin/sh #{opt_libexec}/scripts/make-installer-app.sh && " \
          "#{opt_bin}/captcha-lab upgrade"]
     run_type :interval
-    interval 86_400
+    interval 3600
     environment_variables PATH: "#{std_service_path_env}:/run/current-system/sw/bin"
     log_path var/"log/captcha-lab.log"
     error_log_path var/"log/captcha-lab.log"

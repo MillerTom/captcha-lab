@@ -101,3 +101,16 @@ disposable GitHub-hosted Mac. Started by hand, it also loads the no-build extens
 until a maintainer approves them or closes and reopens the pull request. To release, set the version in `package.json` and push a matching `v*` tag.
 
 Verify a download: `gh attestation verify captcha-lab-<version>.zip -R MillerTom/captcha-lab`.
+
+## Install and stay up to date (Homebrew)
+
+```
+brew tap millertom/captcha-lab https://github.com/MillerTom/captcha-lab
+brew trust millertom/captcha-lab
+brew install --HEAD millertom/captcha-lab/captcha-lab
+brew services start millertom/captcha-lab/captcha-lab
+```
+
+The service runs hourly: it installs new commits on `main`, refreshes the installer app and upgrades the
+extensions you chose in it. Leave out `--HEAD` to receive numbered releases only. Outside the default Homebrew
+prefix, Node 24 or later must already be on your `PATH`.
