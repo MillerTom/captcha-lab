@@ -10,7 +10,7 @@ Use it only on sites you own or are permitted to test, and for accessibility nee
 
 ## Requirements
 
-- Node 24 or later. No `npm install`.
+- Node 24 or later, then `npm ci --omit=dev --ignore-scripts` (installs Puppeteer, which loads the extensions).
 - git.
 - podman, with its machine running, for entries that need a build. Upstream build code runs only in a container, which does have network access.
 - The target browser. Firefox also needs `web-ext`; Safari needs Xcode.
